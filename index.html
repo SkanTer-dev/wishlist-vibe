@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мой Вишлист — бронируй подарки</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --indigo-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #e11d48;
+      --rose-hover: #be123c;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 24px -8px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.22);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .icon { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+    .icon-lg { width: 20px; height: 20px; }
+    .icon-sm { width: 14px; height: 14px; }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .container {
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    @media (min-width: 640px) {
+      .container { padding: 0 24px; }
+    }
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .sync-status {
+      margin: 0;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #fbbf24;
+      display: inline-block;
+    }
+    .sync-dot.online { background: #10b981; }
+    .sync-dot.error { background: #f43f5e; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--indigo);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-primary:hover { background: var(--indigo-hover); }
+    .btn-danger {
+      background: var(--rose);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-danger:hover { background: var(--rose-hover); }
+    .btn-outline {
+      background: #fff;
+      color: #334155;
+      border-color: var(--border);
+    }
+    .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-outline-danger {
+      background: #fff;
+      color: #475569;
+      border-color: var(--border);
+    }
+    .btn-outline-danger:hover {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: var(--rose-border);
+    }
+    .btn-surprise-active {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border-color: #c7d2fe;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: #475569;
+    }
+    .btn-ghost:hover { background: var(--surface-alt); }
+    .btn-dark {
+      background: #0f172a;
+      color: #fff;
+    }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-flex { flex: 1; }
+
+    /* Main Layout */
+    main {
+      padding: 24px 0 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Hero Banner */
+    .hero {
+      border-radius: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%);
+      color: #fff;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    @media (min-width: 640px) {
+      .hero { padding: 30px; }
+    }
+    .hero-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    @media (min-width: 768px) {
+      .hero-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .hero-text { max-width: 640px; }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.1);
+      color: #c7d2fe;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 10px;
+    }
+    .hero h2 {
+      margin: 0 0 8px;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    @media (min-width: 640px) {
+      .hero h2 { font-size: 1.85rem; }
+    }
+    .hero p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .stat-card {
+      border-radius: 14px;
+      padding: 12px 16px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      min-width: 82px;
+    }
+    .stat-card.emerald {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.25);
+    }
+    .stat-card.indigo {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: rgba(129, 140, 248, 0.25);
+    }
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .stat-card.emerald .stat-value { color: #6ee7b7; }
+    .stat-card.indigo .stat-value { color: #c7d2fe; }
+    .stat-label {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 1024px) {
+      .filter-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tier-tab {
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tier-tab.tab-all { background: var(--surface-alt); color: #334155; }
+    .tier-tab.tab-all:hover { background: #e2e8f0; }
+    .tier-tab.tab-all.active { background: #0f172a; color: #fff; }
+
+    .tier-tab.tab-acceptable { background: var(--emerald-soft); color: #065f46; }
+    .tier-tab.tab-acceptable:hover { background: #d1fae5; }
+    .tier-tab.tab-acceptable.active { background: var(--emerald); color: #fff; }
+
+    .tier-tab.tab-expensive { background: var(--amber-soft); color: #92400e; }
+    .tier-tab.tab-expensive:hover { background: #fef3c7; }
+    .tier-tab.tab-expensive.active { background: #f59e0b; color: #fff; }
+
+    .tier-tab.tab-dont-touch { background: var(--rose-soft); color: #9f1239; }
+    .tier-tab.tab-dont-touch:hover { background: #ffe4e6; }
+    .tier-tab.tab-dont-touch.active { background: var(--rose); color: #fff; }
+
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 190px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.875rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .search-input:focus {
+      background: #fff;
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+    .checkbox-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-pill:hover { background: var(--surface-alt); }
+    .checkbox-pill input { width: 16px; height: 16px; accent-color: var(--indigo); cursor: pointer; }
+
+    /* Sections */
+    .sections-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    .tier-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .tier-header {
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tier-header.acceptable {
+      background: linear-gradient(90deg, #ecfdf5, #f0fdfa);
+      border-color: var(--emerald-border);
+    }
+    .tier-header.expensive {
+      background: linear-gradient(90deg, #fffbeb, #fff7ed);
+      border-color: var(--amber-border);
+    }
+    .tier-header.dont-touch {
+      background:
+        repeating-linear-gradient(-45deg, rgba(225, 29, 72, 0.055), rgba(225, 29, 72, 0.055) 10px, transparent 10px, transparent 20px),
+        linear-gradient(90deg, #fff1f2, #fdf4ff);
+      border-color: var(--rose-border);
+    }
+    .tier-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+    .tier-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: #475569;
+    }
+    .tier-count-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .badge-acceptable { background: #d1fae5; color: #065f46; border-color: #a7f3d0; }
+    .badge-expensive { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .badge-dont-touch { background: #ffe4e6; color: #9f1239; border-color: #fecdd3; }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 640px) {
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .cards-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .gift-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .gift-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .gift-card.is-booked {
+      background: #f8fafc;
+    }
+
+    .card-media {
+      position: relative;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .card-media.has-img { height: 160px; background: var(--surface-alt); }
+    .card-media.grad-acceptable { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(20,184,166,0.12), rgba(6,182,212,0.16)); }
+    .card-media.grad-expensive { background: linear-gradient(135deg, rgba(245,158,11,0.18), rgba(249,115,22,0.12), rgba(234,179,8,0.16)); }
+    .card-media.grad-dont-touch { background: linear-gradient(135deg, rgba(225,29,72,0.16), rgba(217,70,239,0.12), rgba(168,85,247,0.16)); }
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .card-media .emoji-art {
+      font-size: 3.1rem;
+      user-select: none;
+      line-height: 1;
+    }
+    .is-booked .card-media img,
+    .is-booked .card-media .emoji-art {
+      opacity: 0.5;
+      filter: grayscale(40%);
+    }
+
+    .status-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .status-pill.free {
+      background: rgba(255, 255, 255, 0.94);
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+    .status-pill.danger {
+      background: var(--rose);
+      color: #fff;
+    }
+    .status-pill.booked {
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+    }
+
+    .price-pill {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--text);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-body {
+      padding: 16px 18px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text);
+    }
+    .is-booked .card-title {
+      text-decoration: line-through;
+      color: #64748b;
+    }
+    .icon-btn {
+      background: transparent;
+      border: none;
+      padding: 5px;
+      border-radius: 8px;
+      color: #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s, background 0.15s;
+    }
+    .icon-btn:hover {
+      color: var(--rose);
+      background: var(--rose-soft);
+    }
+    .card-desc {
+      margin: 6px 0 0;
+      font-size: 0.85rem;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .booking-box {
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      font-size: 0.78rem;
+    }
+    .booking-who {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .booking-who .icon { color: var(--emerald); }
+    .booking-note {
+      margin: 4px 0 0;
+      font-style: italic;
+      color: #475569;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px dashed #cbd5e1;
+    }
+    .empty-state h3 { margin: 8px 0 4px; font-size: 1rem; }
+    .empty-state p { margin: 0 0 16px; font-size: 0.88rem; color: var(--text-muted); }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 36px;
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    @media (min-width: 640px) {
+      .footer-inner { flex-direction: row; align-items: center; }
+    }
+    .footer-inner code {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--text-muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-size: 0.78rem;
+    }
+    .link-btn:hover { color: var(--text); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-card.wide { max-width: 560px; }
+    .modal-card.narrow { max-width: 380px; }
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .modal-sub {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .modal-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      margin-bottom: 6px;
+    }
+    .danger-alert {
+      border-radius: 12px;
+      background: var(--rose-soft);
+      border: 1px solid var(--rose-border);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: #9f1239;
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 500px) {
+      .form-row.cols-2 { grid-template-columns: 1fr 1fr; }
+      .form-row.cols-3 { grid-template-columns: 1fr 2fr; }
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .field input[type="text"],
+    .field input[type="url"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+    .field textarea { resize: none; }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #475569;
+      cursor: pointer;
+    }
+    .checkbox-row input { width: 16px; height: 16px; accent-color: var(--indigo); }
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .modal-footer.spread { justify-content: space-between; }
+    .error-text {
+      color: var(--rose);
+      font-size: 0.76rem;
+      margin: 4px 0 0;
+    }
+    .code-area {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #6ee7b7;
+      border: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      outline: none;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      max-width: 300px;
+      animation: slideUp 0.22s ease-out forwards;
+    }
+    .toast.error { background: var(--rose); }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Confetti canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    @media (max-width: 520px) {
+      .hide-xs { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="8" width="18" height="4" rx="1"></rect>
+            <path d="M12 8v13"></path>
+            <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path>
+            <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 id="ownerTitle" class="brand-title">Мой Вишлист</h1>
+          <p id="syncStatusText" class="sync-status">
+            <span id="syncDot" class="sync-dot"></span>
+            <span id="syncLabel">Локальный режим · подключи Firebase для друзей</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="toggleSurpriseBtn" type="button" class="btn btn-outline" title="Скрыть имена тех, кто забронировал подарки">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+            <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+            <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+            <line x1="2" y1="2" x2="22" y2="22"></line>
+          </svg>
+          <span id="surpriseBtnLabel">Режим сюрприза</span>
+        </button>
+
+        <button id="openAddModalBtn" type="button" class="btn btn-primary">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Добавить</span>
+        </button>
+
+        <button id="openExportModalBtn" type="button" class="btn btn-outline" title="Экспортировать список для публикации">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          <span class="hide-xs">Код списка</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-text">
+          <span class="hero-pill">✨ Для друзей и близких</span>
+          <h2 id="heroHeading">Выбирай, бронируй, не дари дубликаты</h2>
+          <p id="heroSubtitle">
+            Всё честно поделено на три уровня боли для кошелька. Нажми «Забронировать» на любом подарке, чтобы остальные видели, что он уже занят.
+          </p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div id="statTotal" class="stat-value">0</div>
+            <div class="stat-label">Всего</div>
+          </div>
+          <div class="stat-card emerald">
+            <div id="statAvailable" class="stat-value">0</div>
+            <div class="stat-label">Свободно</div>
+          </div>
+          <div class="stat-card indigo">
+            <div id="statBooked" class="stat-value">0</div>
+            <div class="stat-label">Занято</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="filter-bar">
+      <div id="categoryTabs" class="tabs" role="tablist" aria-label="Секции вишлиста">
+        <button type="button" data-tier="all" class="tier-tab tab-all active">Все секции</button>
+        <button type="button" data-tier="acceptable" class="tier-tab tab-acceptable">🟢 Приемлемо</button>
+        <button type="button" data-tier="expensive" class="tier-tab tab-expensive">🟡 Дорого</button>
+        <button type="button" data-tier="dont-touch" class="tier-tab tab-dont-touch">🔥 Пипец дорого — не трогать</button>
+      </div>
+
+      <div class="filter-controls">
+        <div class="search-wrap">
+          <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" type="text" class="search-input" placeholder="Найти подарок..." />
+        </div>
+
+        <label class="checkbox-pill">
+          <input id="onlyAvailableToggle" type="checkbox" />
+          <span>Только свободные</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Sections -->
+    <div id="sectionsContainer" class="sections-stack"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state hidden">
+      <div style="font-size: 2.4rem;">🎁</div>
+      <h3>Ничего не нашлось</h3>
+      <p>Попробуй сбросить фильтр или добавить новое желание.</p>
+      <button id="resetFiltersBtn" type="button" class="btn btn-dark">Сбросить фильтры</button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p style="margin: 0;">
+        Совет: чтобы брони синхронизировались у всех друзей, вставь ссылку своей бесплатной базы Firebase в переменную <code>FIREBASE_DB_URL</code> в коде файла.
+      </p>
+      <button id="resetDemoBtn" type="button" class="link-btn">Сбросить локальные данные</button>
+    </div>
+  </footer>
+
+  <!-- MODAL: Book Item -->
+  <div id="bookModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span id="bookModalBadge" class="modal-badge"></span>
+          <h3 id="bookModalTitle" class="modal-title">Забронировать подарок</h3>
+        </div>
+        <button type="button" data-close-modal="bookModal" class="icon-btn" aria-label="Закрыть">
+          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div id="bookDangerWarning" class="danger-alert hidden">
+        <strong>Осторожно!</strong> Это секция «Пипец дорого — не трогать». Ты точно уверен(а), что готов(а) на такой подвиг? 😅
+      </div>
+
+      <form id="bookForm" class="form-stack">
+        <input type="hidden" id="bookItemId" />
+        <div class="field">
+          <label for="bookerName">Твоё имя или ник *</label>
+          <input id="bookerName" type="text" required maxlength="40" placeholder="Например, Саша или «Тайный Санта»" />
+        </div>
+
+        <div class="field">
+          <label for="bookerNote">Комментарий (необязательно)</label>
+          <input id="bookerNote" type="text" maxlength="80" placeholder="Например: скидываемся втроём с Катей" />
+        </div>
+
+        <div class="field">
+          <label for="bookerPin">Секретный код для отмены (необязательно)</label>
+          <input id="bookerPin" type="text" maxlength="12" placeholder="Например, 1234 — чтобы только ты мог(ла) снять бронь" />
+        </div>
+
+        <label class="checkbox-row">
+          <input id="bookerAnonymous" type="checkbox" />
+          <span>Не показывать моё имя на карточке (будет просто «Забронировано»)</span>
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" data-close-modal="bookModal" class="btn btn-ghost">Отмена</button>
+          <button type="submit" id="confirmBookBtn" class="btn btn-primary">Забронировать</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Unbook Item -->
+  <div id="unbookModal" class="modal-backdrop hidden">
+    <div class="modal-card narrow">
+      <div class="modal-head">
+        <h3 class="modal-title">Снять бронь?</h3>
+        <button type="button" data-close-modal="unbookModal" class="icon-btn" aria-label="Закрыть">
+          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p id="unbookDesc" style="margin: 0; font-size: 0.88rem; color: #475569;"></p>
+      <form id="unbookForm" class="form-stack">
+        <input type="hidden" id="unbookItemId" />
+        <div id="unbookPinWrap" class="field hidden">
+          <label for="unbookPinInput">Введи секретный код, указанный при брони</label>
+          <input id="unbookPinInput" type="text" placeholder="Код отмены" />
+          <p id="unbookPinError" class="error-text hidden">Неверный код. Попробуй ещё раз.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" data-close-modal="unbookModal" class="btn btn-ghost">Оставить</button>
+          <button type="submit" class="btn btn-danger">Снять бронь</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Gift -->
+  <div id="addModal" class="modal-backdrop hidden">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title">Добавить желание в список</h3>
+          <p class="modal-sub">После добавления можно скопировать готовый код через кнопку «Код списка».</p>
+        </div>
+        <button type="button" data-close-modal="addModal" class="icon-btn" aria-label="Закрыть">
+          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="addForm" class="form-stack">
+        <div class="field">
+          <label for="giftTitle">Название подарка *</label>
+          <input id="giftTitle" type="text" required maxlength="80" placeholder="Например: Кофеварка гейзерная Bialetti" />
+        </div>
+
+        <div class="form-row cols-2">
+          <div class="field">
+            <label for="giftTier">Секция *</label>
+            <select id="giftTier">
+              <option value="acceptable">🟢 Приемлемо</option>
+              <option value="expensive">🟡 Дорого</option>
+              <option value="dont-touch">🔥 Пипец дорого — не трогать</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="giftPrice">Примерная цена *</label>
+            <input id="giftPrice" type="text" required maxlength="30" placeholder="Например: ~3 500 ₽" />
+          </div>
+        </div>
+
+        <div class="form-row cols-3">
+          <div class="field">
+            <label for="giftEmoji">Эмодзи</label>
+            <input id="giftEmoji" type="text" maxlength="4" value="🎁" />
+          </div>
+          <div class="field">
+            <label for="giftUrl">Ссылка на магазин (необязательно)</label>
+            <input id="giftUrl" type="url" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="giftImage">Ссылка на картинку (необязательно)</label>
+          <input id="giftImage" type="url" placeholder="https://.../photo.jpg (если пусто — будет фон с эмодзи)" />
+        </div>
+
+        <div class="field">
+          <label for="giftDesc">Комментарий / цвет / размер</label>
+          <textarea id="giftDesc" rows="2" maxlength="180" placeholder="Например: цвет чёрный или графитовый, объём на 3 чашки"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" data-close-modal="addModal" class="btn btn-ghost">Отмена</button>
+          <button type="submit" class="btn btn-primary">Сохранить в список</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Export JSON -->
+  <div id="exportModal" class="modal-backdrop hidden">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title">Код твоего списка подарков</h3>
+          <p class="modal-sub">Скопируй и замени массив <code>DEFAULT_ITEMS</code> внутри файла перед публикацией.</p>
+        </div>
+        <button type="button" data-close-modal="exportModal" class="icon-btn" aria-label="Закрыть">
+          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <textarea id="exportTextarea" class="code-area" readonly rows="10"></textarea>
+
+      <div class="modal-footer spread">
+        <span style="font-size: 0.76rem; color: #64748b;">Так изменения увидят все друзья после загрузки файла.</span>
+        <button id="copyExportBtn" type="button" class="btn btn-primary">Скопировать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    // =========================================================================
+    // 1. НАСТРОЙКИ ВИШЛИСТА — РЕДАКТИРУЙ ЗДЕСЬ ПЕРЕД ВЫКЛАДЫВАНИЕМ
+    // =========================================================================
+    const CONFIG = {
+      ownerTitle: "Мой Вишлист",
+      heroHeading: "Выбирай, бронируй, не дари дубликаты",
+      heroSubtitle: "Всё честно поделено на три уровня боли для кошелька. Нажми «Забронировать» на любом подарке, чтобы остальные видели, что он уже занят.",
+      // Вставь сюда URL своей бесплатной Firebase Realtime Database (без слэша на конце),
+      // например: "https://my-wishlist-12345-default-rtdb.europe-west1.firebasedatabase.app"
+      FIREBASE_DB_URL: "https://wishlist-videcode-default-rtdb.europe-west1.firebasedatabase.app"
+    };
+
+    const TIERS = [
+      {
+        id: "acceptable",
+        title: "Приемлемо",
+        emoji: "🟢",
+        subtitle: "Приятные и нужные штуки — без удара по бюджету",
+        badgeClass: "badge-acceptable",
+        headerClass: "acceptable",
+        gradClass: "grad-acceptable"
+      },
+      {
+        id: "expensive",
+        title: "Дорого",
+        emoji: "🟡",
+        subtitle: "Серьёзные подарки — идеально, если хотите скинуться компанией",
+        badgeClass: "badge-expensive",
+        headerClass: "expensive",
+        gradClass: "grad-expensive"
+      },
+      {
+        id: "dont-touch",
+        title: "Пипец дорого — не трогать",
+        emoji: "🔥",
+        subtitle: "Секция для мечтаний (и на случай, если кто-то из вас стал миллионером)",
+        badgeClass: "badge-dont-touch",
+        headerClass: "dont-touch",
+        gradClass: "grad-dont-touch"
+      }
+    ];
+
+    const DEFAULT_ITEMS = [
+      {
+        id: "item-1",
+        tier: "acceptable",
+        title: "Термокружка с герметичной крышкой",
+        price: "~2 200 ₽",
+        emoji: "☕",
+        description: "Объём 350–450 мл, желательно матовая чёрная или тёмно-зелёная, чтобы не проливалась в рюкзаке.",
+        url: "https://market.yandex.ru/",
+        image: ""
+      },
+      {
+        id: "item-2",
+        tier: "acceptable",
+        title: "Настольная игра для компании",
+        price: "~2 800 ₽",
+        emoji: "🎲",
+        description: "Что-нибудь весёлое на 4–6 человек: «Кодовые имена», «Бункер» или «Длина волны».",
+        url: "https://hobbygames.ru/",
+        image: ""
+      },
+      {
+        id: "item-3",
+        tier: "acceptable",
+        title: "Набор спешелти-кофе в зёрнах",
+        price: "~1 600 ₽",
+        emoji: "🫘",
+        description: "Светлая или средняя обжарка под фильтр/воронку, любая Эфиопия или Колумбия.",
+        url: "",
+        image: ""
+      },
+      {
+        id: "item-4",
+        tier: "expensive",
+        title: "Механическая клавиатура 75%",
+        price: "~11 500 ₽",
+        emoji: "⌨️",
+        description: "Тихие линейные свитчи, беспроводной режим и минималистичный корпус.",
+        url: "",
+        image: ""
+      },
+      {
+        id: "item-5",
+        tier: "expensive",
+        title: "Полноразмерные наушники с шумодавом",
+        price: "~24 000 ₽",
+        emoji: "🎧",
+        description: "Чтобы спокойно работать в кафе и летать в самолётах. Можно скинуться всем вместе!",
+        url: "",
+        image: ""
+      },
+      {
+        id: "item-6",
+        tier: "expensive",
+        title: "Портативный проектор для кино",
+        price: "~18 000 ₽",
+        emoji: "📽️",
+        description: "Компактный Full HD проектор для киновечеров на стене.",
+        url: "",
+        image: ""
+      },
+      {
+        id: "item-7",
+        tier: "dont-touch",
+        title: "Рожковая кофемашина с кофемолкой",
+        price: "~85 000 ₽",
+        emoji: "👑",
+        description: "Я предупреждал, сюда лучше просто смотреть и восхищаться. Но если вдруг — я не откажусь.",
+        url: "",
+        image: ""
+      },
+      {
+        id: "item-8",
+        tier: "dont-touch",
+        title: "Билеты в Японию туда-обратно",
+        price: "~120 000 ₽",
+        emoji: "✈️",
+        description: "Открытая дата на весну или осень. Обещаю привезти магнитик и миллион фоток.",
+        url: "",
+        image: ""
+      },
+      {
+        id: "item-9",
+        tier: "dont-touch",
+        title: "Флагманский ноутбук / OLED-монитор 32″",
+        price: "~150 000 ₽",
+        emoji: "🚀",
+        description: "Экспонат музея несбыточных желаний. Руками не трогать!",
+        url: "",
+        image: ""
+      }
+    ];
+
+    // Inline SVG icons (zero external dependencies)
+    const ICONS = {
+      lock: '<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>',
+      unlock: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>',
+      check: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+      bookmark: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"></path><path d="m9 10 2 2 4-4"></path></svg>',
+      external: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>',
+      trash: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>'
+    };
+
+    // =========================================================================
+    // 2. СОСТОЯНИЕ И ХРАНИЛИЩЕ
+    // =========================================================================
+    const STORAGE_ITEMS_KEY = "wishlist_custom_items_v1";
+    const STORAGE_BOOKINGS_KEY = "wishlist_bookings_v1";
+
+    let state = {
+      items: [],
+      bookings: {},
+      activeTier: "all",
+      searchQuery: "",
+      onlyAvailable: false,
+      surpriseMode: false
+    };
+
+    function safeStorageGet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    function getFirebaseBase() {
+      const url = (CONFIG.FIREBASE_DB_URL || "").trim().replace(/\/+$/, "");
+      return url.startsWith("https://") ? url : "";
+    }
+
+    async function loadRemoteBookings() {
+      const base = getFirebaseBase();
+      if (!base) {
+        updateSyncBadge("local");
+        return;
+      }
+      try {
+        const res = await fetch(`${base}/bookings.json`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        state.bookings = data && typeof data === "object" ? data : {};
+        updateSyncBadge("online");
+        render();
+      } catch (err) {
+        updateSyncBadge("error");
+      }
+    }
+
+    async function saveBooking(itemId, bookingObj) {
+      state.bookings[itemId] = bookingObj;
+      safeStorageSet(STORAGE_BOOKINGS_KEY, state.bookings);
+      const base = getFirebaseBase();
+      if (base) {
+        try {
+          const res = await fetch(`${base}/bookings/${encodeURIComponent(itemId)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(bookingObj)
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          updateSyncBadge("online");
+        } catch (err) {
+          showToast("Не удалось сохранить в облако, сохранено локально", "error");
+          updateSyncBadge("error");
+        }
+      }
+    }
+
+    async function removeBooking(itemId) {
+      delete state.bookings[itemId];
+      safeStorageSet(STORAGE_BOOKINGS_KEY, state.bookings);
+      const base = getFirebaseBase();
+      if (base) {
+        try {
+          const res = await fetch(`${base}/bookings/${encodeURIComponent(itemId)}.json`, {
+            method: "DELETE"
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          updateSyncBadge("online");
+        } catch (err) {
+          showToast("Ошибка синхронизации при отмене брони", "error");
+          updateSyncBadge("error");
+        }
+      }
+    }
+
+    function updateSyncBadge(status) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncLabel");
+      if (!dot || !label) return;
+      dot.className = "sync-dot" + (status === "online" ? " online" : status === "error" ? " error" : "");
+      if (status === "online") {
+        label.textContent = "Общая база подключена (онлайн)";
+      } else if (status === "error") {
+        label.textContent = "Нет связи с базой (локальный кэш)";
+      } else {
+        label.textContent = "Локальный режим · подключи Firebase для друзей";
+      }
+    }
+
+    // =========================================================================
+    // 3. ЛЁГКОЕ ВСТРОЕННОЕ КОНФЕТТИ (БЕЗ CDN)
+    // =========================================================================
+    let confettiRaf = null;
+    function fireConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      if (confettiRaf) cancelAnimationFrame(confettiRaf);
+
+      const colors = ["#4f46e5", "#10b981", "#f59e0b", "#e11d48", "#8b5cf6", "#06b6d4"];
+      const particles = Array.from({ length: 65 }, () => ({
+        x: canvas.width * 0.5 + (Math.random() - 0.5) * 140,
+        y: canvas.height * 0.62,
+        vx: (Math.random() - 0.5) * 11,
+        vy: -Math.random() * 11 - 5,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25,
+        life: 1
+      }));
+
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.32;
+          p.rot += p.vrot;
+          p.life -= 0.015;
+          if (p.life > 0) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+          }
+        }
+        if (alive) {
+          confettiRaf = requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          confettiRaf = null;
+        }
+      }
+      confettiRaf = requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // 4. РЕНДЕРИНГ ИНТЕРФЕЙСА
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function updateStats() {
+      const total = state.items.length;
+      const booked = state.items.filter(item => Boolean(state.bookings[item.id])).length;
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statAvailable").textContent = total - booked;
+      document.getElementById("statBooked").textContent = booked;
+    }
+
+    function updateTierTabs() {
+      document.querySelectorAll(".tier-tab").forEach(btn => {
+        const tier = btn.getAttribute("data-tier");
+        btn.classList.toggle("active", tier === state.activeTier);
+      });
+    }
+
+    function renderCard(item, tierMeta) {
+      const booking = state.bookings[item.id];
+      const isBooked = Boolean(booking);
+      const isDontTouch = item.tier === "dont-touch";
+
+      let bookingInfoHtml = "";
+      if (isBooked) {
+        const displayWho = state.surpriseMode
+          ? "Забронировано (имя скрыто)"
+          : booking.anonymous
+            ? "Забронировано тайным другом"
+            : `Забронировал(а): ${escapeHtml(booking.name)}`;
+        const noteHtml = !state.surpriseMode && booking.note
+          ? `<p class="booking-note">«${escapeHtml(booking.note)}»</p>`
+          : "";
+        bookingInfoHtml = `
+          <div class="booking-box">
+            <div class="booking-who">${ICONS.check}<span>${displayWho}</span></div>
+            ${noteHtml}
+          </div>
+        `;
+      }
+
+      const mediaHtml = item.image
+        ? `<div class="card-media has-img"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" />`
+        : `<div class="card-media ${tierMeta.gradClass}"><span class="emoji-art">${escapeHtml(item.emoji || "🎁")}</span>`;
+
+      const statusBadge = isBooked
+        ? `<span class="status-pill booked">${ICONS.lock} Занято</span>`
+        : isDontTouch
+          ? `<span class="status-pill danger">Не трогать!</span>`
+          : `<span class="status-pill free">Свободно</span>`;
+
+      const linkBtn = item.url
+        ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">${ICONS.external}<span>Магазин</span></a>`
+        : "";
+
+      const actionBtn = isBooked
+        ? `<button type="button" data-action="unbook" data-id="${escapeHtml(item.id)}" class="btn btn-outline-danger btn-flex">${ICONS.unlock}<span>Снять бронь</span></button>`
+        : `<button type="button" data-action="book" data-id="${escapeHtml(item.id)}" class="btn ${isDontTouch ? "btn-danger" : "btn-primary"} btn-flex">${ICONS.bookmark}<span>${isDontTouch ? "Рискнуть и забрать" : "Забронировать"}</span></button>`;
+
+      return `
+        <article class="gift-card ${isBooked ? "is-booked" : ""}">
+          ${mediaHtml}
+            ${statusBadge}
+            <span class="price-pill">${escapeHtml(item.price)}</span>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-head">
+                <h3 class="card-title">${escapeHtml(item.title)}</h3>
+                <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="icon-btn" title="Удалить из списка" aria-label="Удалить">${ICONS.trash}</button>
+              </div>
+              ${item.description ? `<p class="card-desc">${escapeHtml(item.description)}</p>` : ""}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${bookingInfoHtml}
+              <div class="card-actions">
+                ${actionBtn}
+                ${linkBtn}
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function render() {
+      updateStats();
+      updateTierTabs();
+
+      const container = document.getElementById("sectionsContainer");
+      const emptyState = document.getElementById("emptyState");
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const filteredItems = state.items.filter(item => {
+        if (state.activeTier !== "all" && item.tier !== state.activeTier) return false;
+        if (state.onlyAvailable && state.bookings[item.id]) return false;
+        if (q) {
+          const hay = `${item.title} ${item.description} ${item.price}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filteredItems.length === 0) {
+        container.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+
+      container.innerHTML = TIERS.map(tier => {
+        const tierItems = filteredItems.filter(i => i.tier === tier.id);
+        if (tierItems.length === 0) return "";
+        const availableCount = tierItems.filter(i => !state.bookings[i.id]).length;
+        const cardsHtml = tierItems.map(item => renderCard(item, tier)).join("");
+
+        return `
+          <section class="tier-section">
+            <div class="tier-header ${tier.headerClass}">
+              <div>
+                <h2 class="tier-title"><span>${tier.emoji}</span><span>${tier.title}</span></h2>
+                <p class="tier-subtitle">${tier.subtitle}</p>
+              </div>
+              <span class="tier-count-badge ${tier.badgeClass}">Свободно: ${availableCount} из ${tierItems.length}</span>
+            </div>
+            <div class="cards-grid">${cardsHtml}</div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 5. МОДАЛКИ, УВЕДОМЛЕНИЯ И ИНИЦИАЛИЗАЦИЯ
+    // =========================================================================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    }
+
+    function showToast(message, type = "success") {
+      const wrap = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = "toast" + (type === "error" ? " error" : "");
+      toast.textContent = message;
+      wrap.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    function openBookModal(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+      const tier = TIERS.find(t => t.id === item.tier) || TIERS[0];
+
+      document.getElementById("bookModalTitle").textContent = item.title;
+      const badge = document.getElementById("bookModalBadge");
+      badge.textContent = `${tier.emoji} ${tier.title} · ${item.price}`;
+      badge.className = `modal-badge ${tier.badgeClass}`;
+
+      document.getElementById("bookDangerWarning").classList.toggle("hidden", item.tier !== "dont-touch");
+      document.getElementById("bookForm").reset();
+      document.getElementById("bookItemId").value = item.id;
+      openModal("bookModal");
+      setTimeout(() => document.getElementById("bookerName").focus(), 40);
+    }
+
+    function openUnbookModal(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      const booking = state.bookings[itemId];
+      if (!item || !booking) return;
+
+      document.getElementById("unbookItemId").value = itemId;
+      document.getElementById("unbookDesc").textContent = `Подарок «${item.title}» снова станет свободным для других друзей.`;
+      document.getElementById("unbookPinInput").value = "";
+      document.getElementById("unbookPinError").classList.add("hidden");
+      document.getElementById("unbookPinWrap").classList.toggle("hidden", !booking.pin);
+      openModal("unbookModal");
+    }
+
+    function openExportModal() {
+      document.getElementById("exportTextarea").value = `const DEFAULT_ITEMS = ${JSON.stringify(state.items, null, 2)};`;
+      openModal("exportModal");
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast("Код скопирован в буфер обмена!"))
+          .catch(() => fallbackCopy());
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function fallbackCopy() {
+      const ta = document.getElementById("exportTextarea");
+      if (!ta) return;
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Код скопирован!");
+      } catch (e) {
+        showToast("Выдели текст и скопируй вручную (Ctrl+C)", "error");
+      }
+    }
+
+    function init() {
+      document.getElementById("ownerTitle").textContent = CONFIG.ownerTitle;
+      document.getElementById("heroHeading").textContent = CONFIG.heroHeading;
+      document.getElementById("heroSubtitle").textContent = CONFIG.heroSubtitle;
+
+      const savedItems = safeStorageGet(STORAGE_ITEMS_KEY, null);
+      state.items = Array.isArray(savedItems) && savedItems.length > 0 ? savedItems : [...DEFAULT_ITEMS];
+      state.bookings = safeStorageGet(STORAGE_BOOKINGS_KEY, {});
+
+      document.getElementById("categoryTabs").addEventListener("click", e => {
+        const btn = e.target.closest(".tier-tab");
+        if (!btn) return;
+        state.activeTier = btn.getAttribute("data-tier");
+        render();
+      });
+
+      document.getElementById("searchInput").addEventListener("input", e => {
+        state.searchQuery = e.target.value;
+        render();
+      });
+
+      document.getElementById("onlyAvailableToggle").addEventListener("change", e => {
+        state.onlyAvailable = e.target.checked;
+        render();
+      });
+
+      document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+        state.activeTier = "all";
+        state.searchQuery = "";
+        state.onlyAvailable = false;
+        document.getElementById("searchInput").value = "";
+        document.getElementById("onlyAvailableToggle").checked = false;
+        render();
+      });
+
+      document.getElementById("toggleSurpriseBtn").addEventListener("click", () => {
+        state.surpriseMode = !state.surpriseMode;
+        const btn = document.getElementById("toggleSurpriseBtn");
+        const label = document.getElementById("surpriseBtnLabel");
+        btn.className = state.surpriseMode ? "btn btn-surprise-active" : "btn btn-outline";
+        label.textContent = state.surpriseMode ? "Сюрприз включён" : "Режим сюрприза";
+        if (state.surpriseMode) showToast("Имена друзей скрыты — интрига сохранена!");
+        render();
+      });
+
+      document.getElementById("sectionsContainer").addEventListener("click", e => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const action = btn.getAttribute("data-action");
+        const id = btn.getAttribute("data-id");
+        if (action === "book") {
+          openBookModal(id);
+        } else if (action === "unbook") {
+          openUnbookModal(id);
+        } else if (action === "delete") {
+          state.items = state.items.filter(item => item.id !== id);
+          safeStorageSet(STORAGE_ITEMS_KEY, state.items);
+          render();
+          showToast("Подарок удалён из списка");
+        }
+      });
+
+      document.querySelectorAll("[data-close-modal]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
+      });
+
+      ["bookModal", "unbookModal", "addModal", "exportModal"].forEach(modalId => {
+        const el = document.getElementById(modalId);
+        el.addEventListener("click", e => {
+          if (e.target === el) closeModal(modalId);
+        });
+      });
+
+      document.getElementById("bookForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const itemId = document.getElementById("bookItemId").value;
+        const name = document.getElementById("bookerName").value.trim();
+        const note = document.getElementById("bookerNote").value.trim();
+        const pin = document.getElementById("bookerPin").value.trim();
+        const anonymous = document.getElementById("bookerAnonymous").checked;
+        if (!name) return;
+
+        await saveBooking(itemId, { name, note, pin, anonymous, bookedAt: new Date().toISOString() });
+        closeModal("bookModal");
+        render();
+        showToast("Ура! Подарок забронирован за тобой 🎉");
+        fireConfetti();
+      });
+
+      document.getElementById("unbookForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const itemId = document.getElementById("unbookItemId").value;
+        const booking = state.bookings[itemId];
+        if (!booking) return;
+
+        if (booking.pin) {
+          const entered = document.getElementById("unbookPinInput").value.trim();
+          if (entered !== booking.pin) {
+            document.getElementById("unbookPinError").classList.remove("hidden");
+            return;
+          }
+        }
+        await removeBooking(itemId);
+        closeModal("unbookModal");
+        render();
+        showToast("Бронь снята — подарок снова свободен");
+      });
+
+      document.getElementById("openAddModalBtn").addEventListener("click", () => {
+        document.getElementById("addForm").reset();
+        document.getElementById("giftEmoji").value = "🎁";
+        openModal("addModal");
+      });
+
+      document.getElementById("openExportModalBtn").addEventListener("click", openExportModal);
+      document.getElementById("copyExportBtn").addEventListener("click", () => {
+        copyTextToClipboard(document.getElementById("exportTextarea").value);
+      });
+
+      document.getElementById("addForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const newItem = {
+          id: "item-" + Date.now(),
+          tier: document.getElementById("giftTier").value,
+          title: document.getElementById("giftTitle").value.trim(),
+          price: document.getElementById("giftPrice").value.trim(),
+          emoji: document.getElementById("giftEmoji").value.trim() || "🎁",
+          url: document.getElementById("giftUrl").value.trim(),
+          image: document.getElementById("giftImage").value.trim(),
+          description: document.getElementById("giftDesc").value.trim()
+        };
+        if (!newItem.title || !newItem.price) return;
+
+        state.items.unshift(newItem);
+        safeStorageSet(STORAGE_ITEMS_KEY, state.items);
+        closeModal("addModal");
+        render();
+        showToast("Новое желание добавлено в список!");
+      });
+
+      document.getElementById("resetDemoBtn").addEventListener("click", () => {
+        state.items = [...DEFAULT_ITEMS];
+        state.bookings = {};
+        safeStorageSet(STORAGE_ITEMS_KEY, state.items);
+        safeStorageSet(STORAGE_BOOKINGS_KEY, state.bookings);
+        render();
+        showToast("Локальные данные сброшены к исходным");
+      });
+
+      render();
+      loadRemoteBookings();
+
+      if (getFirebaseBase()) {
+        setInterval(loadRemoteBookings, 15000);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
