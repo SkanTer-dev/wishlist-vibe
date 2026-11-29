@@ -484,14 +484,14 @@
       justify-content: center;
       overflow: hidden;
     }
-    .card-media.has-img { height: 160px; background: var(--surface-alt); }
+    .card-media.has-img { height: 185px; background: #ffffff; padding: 10px; border-bottom: 1px solid var(--border); }
     .card-media.grad-acceptable { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(20,184,166,0.12), rgba(6,182,212,0.16)); }
     .card-media.grad-expensive { background: linear-gradient(135deg, rgba(245,158,11,0.18), rgba(249,115,22,0.12), rgba(234,179,8,0.16)); }
     .card-media.grad-dont-touch { background: linear-gradient(135deg, rgba(225,29,72,0.16), rgba(217,70,239,0.12), rgba(168,85,247,0.16)); }
     .card-media img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
     }
     .card-media .emoji-art {
       font-size: 3.1rem;
@@ -583,6 +583,16 @@
     .icon-btn:hover {
       color: var(--rose);
       background: var(--rose-soft);
+    }
+    .icon-btn.edit-btn:hover {
+      color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+    .card-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
     }
     .card-desc {
       margin: 6px 0 0;
@@ -885,6 +895,14 @@
           <span id="surpriseBtnLabel">Режим сюрприза</span>
         </button>
 
+        <button id="toggleOwnerBtn" type="button" class="btn btn-surprise-active" title="Включить или скрыть кнопки редактирования карточек">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span id="ownerBtnLabel">Редактор: вкл</span>
+        </button>
+
         <button id="openAddModalBtn" type="button" class="btn btn-primary">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -1062,8 +1080,8 @@
     <div class="modal-card wide">
       <div class="modal-head">
         <div>
-          <h3 class="modal-title">Добавить желание в список</h3>
-          <p class="modal-sub">После добавления можно скопировать готовый код через кнопку «Код списка».</p>
+          <h3 id="addModalTitle" class="modal-title">Добавить желание в список</h3>
+          <p id="addModalSub" class="modal-sub">Изменения сразу появятся на странице (а с Firebase — и у всех друзей).</p>
         </div>
         <button type="button" data-close-modal="addModal" class="icon-btn" aria-label="Закрыть">
           <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1074,6 +1092,7 @@
       </div>
 
       <form id="addForm" class="form-stack">
+        <input type="hidden" id="editGiftId" />
         <div class="field">
           <label for="giftTitle">Название подарка *</label>
           <input id="giftTitle" type="text" required maxlength="80" placeholder="Например: Кофеварка гейзерная Bialetti" />
@@ -1117,7 +1136,7 @@
 
         <div class="modal-footer">
           <button type="button" data-close-modal="addModal" class="btn btn-ghost">Отмена</button>
-          <button type="submit" class="btn btn-primary">Сохранить в список</button>
+          <button type="submit" id="addSubmitBtn" class="btn btn-primary">Сохранить в список</button>
         </div>
       </form>
     </div>
@@ -1148,6 +1167,33 @@
     </div>
   </div>
 
+  <!-- MODAL: Owner PIN -->
+  <div id="ownerPinModal" class="modal-backdrop hidden">
+    <div class="modal-card narrow">
+      <div class="modal-head">
+        <h3 class="modal-title">Вход в режим редактора</h3>
+        <button type="button" data-close-modal="ownerPinModal" class="icon-btn" aria-label="Закрыть">
+          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p style="margin: 0; font-size: 0.86rem; color: #475569;">Введи свой пароль владельца (<code>OWNER_PIN</code>), чтобы редактировать карточки прямо на сайте.</p>
+      <form id="ownerPinForm" class="form-stack">
+        <div class="field">
+          <label for="ownerPinInput">Пароль владельца</label>
+          <input id="ownerPinInput" type="text" placeholder="Введи код" />
+          <p id="ownerPinError" class="error-text hidden">Неверный пароль. Попробуй ещё раз.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" data-close-modal="ownerPinModal" class="btn btn-ghost">Отмена</button>
+          <button type="submit" class="btn btn-primary">Войти</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="toast-container"></div>
 
@@ -1161,7 +1207,11 @@
       heroSubtitle: "Всё честно поделено на три уровня боли для кошелька. Нажми «Забронировать» на любом подарке, чтобы остальные видели, что он уже занят.",
       // Вставь сюда URL своей бесплатной Firebase Realtime Database (без слэша на конце),
       // например: "https://my-wishlist-12345-default-rtdb.europe-west1.firebasedatabase.app"
-      FIREBASE_DB_URL: "https://wishlist-videcode-default-rtdb.europe-west1.firebasedatabase.app"
+      FIREBASE_DB_URL: "https://wishlist-videcode-default-rtdb.europe-west1.firebasedatabase.app/",
+      // Пароль для редактирования карточек прямо на опубликованном сайте.
+      // Если пусто ("") — режим редактора включён сразу (удобно для настройки).
+      // Перед отправкой друзьям задай код, например: "2026", чтобы друзья не могли менять твои подарки!
+      OWNER_PIN: "9173"
     };
 
     const TIERS = [
@@ -1196,94 +1246,54 @@
 
     const DEFAULT_ITEMS = [
       {
-        id: "item-1",
-        tier: "acceptable",
-        title: "Термокружка с герметичной крышкой",
-        price: "~2 200 ₽",
-        emoji: "☕",
-        description: "Объём 350–450 мл, желательно матовая чёрная или тёмно-зелёная, чтобы не проливалась в рюкзаке.",
-        url: "https://market.yandex.ru/",
-        image: ""
+        "id": "item-1795954981885",
+        "tier": "expensive",
+        "title": "Сумка для ноутбука",
+        "price": "3200",
+        "emoji": "🎁",
+        "url": "https://market.yandex.ru/cc/BgJ46L",
+        "image": "https://avatars.mds.yandex.net/get-mpic/4262452/2a0000018baf59af033b925c5be8190d5964/optimize",
+        "description": ""
       },
       {
-        id: "item-2",
-        tier: "acceptable",
-        title: "Настольная игра для компании",
-        price: "~2 800 ₽",
-        emoji: "🎲",
-        description: "Что-нибудь весёлое на 4–6 человек: «Кодовые имена», «Бункер» или «Длина волны».",
-        url: "https://hobbygames.ru/",
-        image: ""
+        "id": "item-1795954937320",
+        "tier": "expensive",
+        "title": "Электрическая отвертка Xiaomi",
+        "price": "3000",
+        "emoji": "🎁",
+        "url": "https://market.yandex.ru/cc/BgJ3KU",
+        "image": "https://avatars.mds.yandex.net/get-mpic/22050360/picf1678889f0b6ef442251324b9d1ef6e8/optimize",
+        "description": ""
       },
       {
-        id: "item-3",
-        tier: "acceptable",
-        title: "Набор спешелти-кофе в зёрнах",
-        price: "~1 600 ₽",
-        emoji: "🫘",
-        description: "Светлая или средняя обжарка под фильтр/воронку, любая Эфиопия или Колумбия.",
-        url: "",
-        image: ""
+        "id": "item-1795954859135",
+        "tier": "expensive",
+        "title": "Миска для лапши с котиком",
+        "price": "1300",
+        "emoji": "🎁",
+        "url": "https://market.yandex.ru/cc/BgJZei",
+        "image": "https://avatars.mds.yandex.net/get-mpic/15060735/2a00000197a8d7b28108d6ebfa189f96bcc9/optimize",
+        "description": ""
       },
       {
-        id: "item-4",
-        tier: "expensive",
-        title: "Механическая клавиатура 75%",
-        price: "~11 500 ₽",
-        emoji: "⌨️",
-        description: "Тихие линейные свитчи, беспроводной режим и минималистичный корпус.",
-        url: "",
-        image: ""
+        "id": "item-1795954780942",
+        "tier": "expensive",
+        "title": "Антистресс-кликер",
+        "price": "1700",
+        "emoji": "🎁",
+        "url": "https://market.yandex.ru/cc/BgJ24n",
+        "image": "https://avatars.mds.yandex.net/get-mpic/17759967/2a0000019df248648a5ed40d13c3238fd580/optimize",
+        "description": ""
       },
       {
-        id: "item-5",
-        tier: "expensive",
-        title: "Полноразмерные наушники с шумодавом",
-        price: "~24 000 ₽",
-        emoji: "🎧",
-        description: "Чтобы спокойно работать в кафе и летать в самолётах. Можно скинуться всем вместе!",
-        url: "",
-        image: ""
-      },
-      {
-        id: "item-6",
-        tier: "expensive",
-        title: "Портативный проектор для кино",
-        price: "~18 000 ₽",
-        emoji: "📽️",
-        description: "Компактный Full HD проектор для киновечеров на стене.",
-        url: "",
-        image: ""
-      },
-      {
-        id: "item-7",
-        tier: "dont-touch",
-        title: "Рожковая кофемашина с кофемолкой",
-        price: "~85 000 ₽",
-        emoji: "👑",
-        description: "Я предупреждал, сюда лучше просто смотреть и восхищаться. Но если вдруг — я не откажусь.",
-        url: "",
-        image: ""
-      },
-      {
-        id: "item-8",
-        tier: "dont-touch",
-        title: "Билеты в Японию туда-обратно",
-        price: "~120 000 ₽",
-        emoji: "✈️",
-        description: "Открытая дата на весну или осень. Обещаю привезти магнитик и миллион фоток.",
-        url: "",
-        image: ""
-      },
-      {
-        id: "item-9",
-        tier: "dont-touch",
-        title: "Флагманский ноутбук / OLED-монитор 32″",
-        price: "~150 000 ₽",
-        emoji: "🚀",
-        description: "Экспонат музея несбыточных желаний. Руками не трогать!",
-        url: "",
-        image: ""
+        "id": "item-1795954711833",
+        "tier": "acceptable",
+        "title": "Игрушка антистресс Слайдер-Карта",
+        "price": "560",
+        "emoji": "🎁",
+        "url": "https://market.yandex.ru/cc/BgHmTP",
+        "image": "https://avatars.mds.yandex.net/get-mpic/19823040/2a0000019d96955938d9ae407791023b5057/optimize",
+        "description": ""
       }
     ];
 
@@ -1294,13 +1304,14 @@
       check: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
       bookmark: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"></path><path d="m9 10 2 2 4-4"></path></svg>',
       external: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>',
+      edit: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>',
       trash: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>'
     };
 
     // =========================================================================
     // 2. СОСТОЯНИЕ И ХРАНИЛИЩЕ
     // =========================================================================
-    const STORAGE_ITEMS_KEY = "wishlist_custom_items_v1";
+    const STORAGE_ITEMS_KEY = "wishlist_custom_items_v2";
     const STORAGE_BOOKINGS_KEY = "wishlist_bookings_v1";
 
     let state = {
@@ -1309,7 +1320,8 @@
       activeTier: "all",
       searchQuery: "",
       onlyAvailable: false,
-      surpriseMode: false
+      surpriseMode: false,
+      ownerMode: true
     };
 
     function safeStorageGet(key, fallback) {
@@ -1339,14 +1351,44 @@
         return;
       }
       try {
-        const res = await fetch(`${base}/bookings.json`, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        state.bookings = data && typeof data === "object" ? data : {};
+        const [bookingsRes, itemsRes] = await Promise.all([
+          fetch(`${base}/bookings.json`, { cache: "no-store" }),
+          fetch(`${base}/items.json`, { cache: "no-store" })
+        ]);
+        if (!bookingsRes.ok) throw new Error("HTTP " + bookingsRes.status);
+        const bookingsData = await bookingsRes.json();
+        state.bookings = bookingsData && typeof bookingsData === "object" ? bookingsData : {};
+        if (itemsRes.ok) {
+          const itemsData = await itemsRes.json();
+          if (Array.isArray(itemsData) && itemsData.length > 0) {
+            state.items = itemsData;
+            safeStorageSet(STORAGE_ITEMS_KEY, state.items);
+          }
+        }
         updateSyncBadge("online");
         render();
       } catch (err) {
         updateSyncBadge("error");
+      }
+    }
+
+    async function saveItems(itemsList) {
+      state.items = itemsList;
+      safeStorageSet(STORAGE_ITEMS_KEY, state.items);
+      const base = getFirebaseBase();
+      if (base) {
+        try {
+          const res = await fetch(`${base}/items.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(state.items)
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          updateSyncBadge("online");
+        } catch (err) {
+          showToast("Не удалось сохранить список в облако, сохранено локально", "error");
+          updateSyncBadge("error");
+        }
       }
     }
 
@@ -1460,6 +1502,14 @@
     // =========================================================================
     // 4. РЕНДЕРИНГ ИНТЕРФЕЙСА
     // =========================================================================
+    function formatPrice(val) {
+      const raw = String(val || "").trim();
+      if (/^\d+$/.test(raw)) {
+        return Number(raw).toLocaleString("ru-RU") + " ₽";
+      }
+      return raw;
+    }
+
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -1508,7 +1558,7 @@
       }
 
       const mediaHtml = item.image
-        ? `<div class="card-media has-img"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" />`
+        ? `<div class="card-media has-img"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" referrerpolicy="no-referrer" loading="lazy" /><span class="emoji-art hidden">${escapeHtml(item.emoji || "🎁")}</span>`
         : `<div class="card-media ${tierMeta.gradClass}"><span class="emoji-art">${escapeHtml(item.emoji || "🎁")}</span>`;
 
       const statusBadge = isBooked
@@ -1529,13 +1579,18 @@
         <article class="gift-card ${isBooked ? "is-booked" : ""}">
           ${mediaHtml}
             ${statusBadge}
-            <span class="price-pill">${escapeHtml(item.price)}</span>
+            <span class="price-pill">${escapeHtml(formatPrice(item.price))}</span>
           </div>
           <div class="card-body">
             <div>
               <div class="card-head">
                 <h3 class="card-title">${escapeHtml(item.title)}</h3>
-                <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="icon-btn" title="Удалить из списка" aria-label="Удалить">${ICONS.trash}</button>
+                ${state.ownerMode ? `
+                  <div class="card-head-actions">
+                    <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}" class="icon-btn edit-btn" title="Редактировать подарок" aria-label="Редактировать">${ICONS.edit}</button>
+                    <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="icon-btn" title="Удалить из списка" aria-label="Удалить">${ICONS.trash}</button>
+                  </div>
+                ` : ""}
               </div>
               ${item.description ? `<p class="card-desc">${escapeHtml(item.description)}</p>` : ""}
             </div>
@@ -1596,6 +1651,14 @@
           </section>
         `;
       }).join("");
+
+      container.querySelectorAll(".card-media img").forEach(img => {
+        img.addEventListener("error", () => {
+          img.classList.add("hidden");
+          const fallback = img.nextElementSibling;
+          if (fallback) fallback.classList.remove("hidden");
+        });
+      });
     }
 
     // =========================================================================
@@ -1631,7 +1694,7 @@
 
       document.getElementById("bookModalTitle").textContent = item.title;
       const badge = document.getElementById("bookModalBadge");
-      badge.textContent = `${tier.emoji} ${tier.title} · ${item.price}`;
+      badge.textContent = `${tier.emoji} ${tier.title} · ${formatPrice(item.price)}`;
       badge.className = `modal-badge ${tier.badgeClass}`;
 
       document.getElementById("bookDangerWarning").classList.toggle("hidden", item.tier !== "dont-touch");
@@ -1652,6 +1715,45 @@
       document.getElementById("unbookPinError").classList.add("hidden");
       document.getElementById("unbookPinWrap").classList.toggle("hidden", !booking.pin);
       openModal("unbookModal");
+    }
+
+    function updateOwnerUI() {
+      const btn = document.getElementById("toggleOwnerBtn");
+      const label = document.getElementById("ownerBtnLabel");
+      const addBtn = document.getElementById("openAddModalBtn");
+      const exportBtn = document.getElementById("openExportModalBtn");
+      if (btn && label) {
+        btn.className = state.ownerMode ? "btn btn-surprise-active" : "btn btn-outline";
+        label.textContent = state.ownerMode ? "Редактор: вкл" : "Редактировать";
+      }
+      if (addBtn) addBtn.classList.toggle("hidden", !state.ownerMode);
+      if (exportBtn) exportBtn.classList.toggle("hidden", !state.ownerMode);
+    }
+
+    function openAddOrEditModal(itemId = null) {
+      const form = document.getElementById("addForm");
+      form.reset();
+      if (itemId) {
+        const item = state.items.find(i => i.id === itemId);
+        if (!item) return;
+        document.getElementById("editGiftId").value = item.id;
+        document.getElementById("addModalTitle").textContent = "Редактировать подарок";
+        document.getElementById("addSubmitBtn").textContent = "Сохранить изменения";
+        document.getElementById("giftTitle").value = item.title || "";
+        document.getElementById("giftTier").value = item.tier || "acceptable";
+        document.getElementById("giftPrice").value = item.price || "";
+        document.getElementById("giftEmoji").value = item.emoji || "🎁";
+        document.getElementById("giftUrl").value = item.url || "";
+        document.getElementById("giftImage").value = item.image || "";
+        document.getElementById("giftDesc").value = item.description || "";
+      } else {
+        document.getElementById("editGiftId").value = "";
+        document.getElementById("addModalTitle").textContent = "Добавить желание в список";
+        document.getElementById("addSubmitBtn").textContent = "Сохранить в список";
+        document.getElementById("giftEmoji").value = "🎁";
+      }
+      openModal("addModal");
+      setTimeout(() => document.getElementById("giftTitle").focus(), 40);
     }
 
     function openExportModal() {
@@ -1690,6 +1792,8 @@
       const savedItems = safeStorageGet(STORAGE_ITEMS_KEY, null);
       state.items = Array.isArray(savedItems) && savedItems.length > 0 ? savedItems : [...DEFAULT_ITEMS];
       state.bookings = safeStorageGet(STORAGE_BOOKINGS_KEY, {});
+      state.ownerMode = !(CONFIG.OWNER_PIN && String(CONFIG.OWNER_PIN).trim().length > 0);
+      updateOwnerUI();
 
       document.getElementById("categoryTabs").addEventListener("click", e => {
         const btn = e.target.closest(".tier-tab");
@@ -1736,9 +1840,11 @@
           openBookModal(id);
         } else if (action === "unbook") {
           openUnbookModal(id);
+        } else if (action === "edit") {
+          openAddOrEditModal(id);
         } else if (action === "delete") {
-          state.items = state.items.filter(item => item.id !== id);
-          safeStorageSet(STORAGE_ITEMS_KEY, state.items);
+          const next = state.items.filter(item => item.id !== id);
+          saveItems(next);
           render();
           showToast("Подарок удалён из списка");
         }
@@ -1748,7 +1854,7 @@
         btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
       });
 
-      ["bookModal", "unbookModal", "addModal", "exportModal"].forEach(modalId => {
+      ["bookModal", "unbookModal", "addModal", "exportModal", "ownerPinModal"].forEach(modalId => {
         const el = document.getElementById(modalId);
         el.addEventListener("click", e => {
           if (e.target === el) closeModal(modalId);
@@ -1790,10 +1896,42 @@
         showToast("Бронь снята — подарок снова свободен");
       });
 
+      document.getElementById("toggleOwnerBtn").addEventListener("click", () => {
+        const pin = String(CONFIG.OWNER_PIN || "").trim();
+        if (state.ownerMode) {
+          state.ownerMode = false;
+          updateOwnerUI();
+          render();
+          showToast("Режим редактора выключен (вид глазами друзей)");
+        } else if (pin) {
+          document.getElementById("ownerPinInput").value = "";
+          document.getElementById("ownerPinError").classList.add("hidden");
+          openModal("ownerPinModal");
+          setTimeout(() => document.getElementById("ownerPinInput").focus(), 40);
+        } else {
+          state.ownerMode = true;
+          updateOwnerUI();
+          render();
+          showToast("Режим редактора включён");
+        }
+      });
+
+      document.getElementById("ownerPinForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const entered = document.getElementById("ownerPinInput").value.trim();
+        if (entered !== String(CONFIG.OWNER_PIN || "").trim()) {
+          document.getElementById("ownerPinError").classList.remove("hidden");
+          return;
+        }
+        state.ownerMode = true;
+        closeModal("ownerPinModal");
+        updateOwnerUI();
+        render();
+        showToast("Добро пожаловать в режим редактора!");
+      });
+
       document.getElementById("openAddModalBtn").addEventListener("click", () => {
-        document.getElementById("addForm").reset();
-        document.getElementById("giftEmoji").value = "🎁";
-        openModal("addModal");
+        openAddOrEditModal(null);
       });
 
       document.getElementById("openExportModalBtn").addEventListener("click", openExportModal);
@@ -1801,10 +1939,11 @@
         copyTextToClipboard(document.getElementById("exportTextarea").value);
       });
 
-      document.getElementById("addForm").addEventListener("submit", e => {
+      document.getElementById("addForm").addEventListener("submit", async e => {
         e.preventDefault();
-        const newItem = {
-          id: "item-" + Date.now(),
+        const editId = document.getElementById("editGiftId").value.trim();
+        const payload = {
+          id: editId || ("item-" + Date.now()),
           tier: document.getElementById("giftTier").value,
           title: document.getElementById("giftTitle").value.trim(),
           price: document.getElementById("giftPrice").value.trim(),
@@ -1813,13 +1952,18 @@
           image: document.getElementById("giftImage").value.trim(),
           description: document.getElementById("giftDesc").value.trim()
         };
-        if (!newItem.title || !newItem.price) return;
+        if (!payload.title || !payload.price) return;
 
-        state.items.unshift(newItem);
-        safeStorageSet(STORAGE_ITEMS_KEY, state.items);
+        let nextItems;
+        if (editId) {
+          nextItems = state.items.map(item => item.id === editId ? payload : item);
+        } else {
+          nextItems = [payload, ...state.items];
+        }
+        await saveItems(nextItems);
         closeModal("addModal");
         render();
-        showToast("Новое желание добавлено в список!");
+        showToast(editId ? "Карточка подарка обновлена!" : "Новое желание добавлено в список!");
       });
 
       document.getElementById("resetDemoBtn").addEventListener("click", () => {
