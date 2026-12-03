@@ -1,1989 +1,2282 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Мой Вишлист — бронируй подарки</title>
+  <title>Eclipse Enforces — Календарь кастера</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              950: '#070709',
+              900: '#0f0f13',
+              850: '#15151b',
+              800: '#1c1c24',
+              700: '#292933',
+            },
+            crimson: {
+              400: '#f87171',
+              500: '#ef4444',
+              600: '#dc2626',
+              700: '#b91c1c',
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-alt: #f1f5f9;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --indigo: #4f46e5;
-      --indigo-hover: #4338ca;
-      --indigo-soft: #eef2ff;
-      --emerald: #059669;
-      --emerald-soft: #ecfdf5;
-      --emerald-border: #a7f3d0;
-      --amber: #d97706;
-      --amber-soft: #fffbeb;
-      --amber-border: #fde68a;
-      --rose: #e11d48;
-      --rose-hover: #be123c;
-      --rose-soft: #fff1f2;
-      --rose-border: #fecdd3;
-      --radius: 16px;
-      --radius-sm: 12px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 12px 24px -8px rgba(15, 23, 42, 0.09);
-      --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.22);
-    }
-
     body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #070709;
+      background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(220, 38, 38, 0.16), transparent 65%);
+      color: #f4f4f5;
     }
-
-    button, input, select, textarea {
-      font-family: inherit;
-      font-size: inherit;
-    }
-
-    button { cursor: pointer; }
-    .hidden { display: none !important; }
-    .icon { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
-    .icon-lg { width: 20px; height: 20px; }
-    .icon-sm { width: 14px; height: 14px; }
-
-    /* Header */
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-    .container {
-      max-width: 1152px;
-      margin: 0 auto;
-      padding: 0 16px;
-    }
-    @media (min-width: 640px) {
-      .container { padding: 0 24px; }
-    }
-    .header-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 0;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #4f46e5, #7c3aed);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: var(--shadow-sm);
-      flex-shrink: 0;
-    }
-    .brand-title {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text);
-    }
-    .sync-status {
-      margin: 0;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .sync-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: #fbbf24;
-      display: inline-block;
-    }
-    .sync-dot.online { background: #10b981; }
-    .sync-dot.error { background: #f43f5e; }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.85rem;
-      font-weight: 600;
-      border: 1px solid transparent;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary {
-      background: var(--indigo);
-      color: #fff;
-      box-shadow: var(--shadow-sm);
-    }
-    .btn-primary:hover { background: var(--indigo-hover); }
-    .btn-danger {
-      background: var(--rose);
-      color: #fff;
-      box-shadow: var(--shadow-sm);
-    }
-    .btn-danger:hover { background: var(--rose-hover); }
-    .btn-outline {
-      background: #fff;
-      color: #334155;
-      border-color: var(--border);
-    }
-    .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
-    .btn-outline-danger {
-      background: #fff;
-      color: #475569;
-      border-color: var(--border);
-    }
-    .btn-outline-danger:hover {
-      background: var(--rose-soft);
-      color: var(--rose);
-      border-color: var(--rose-border);
-    }
-    .btn-surprise-active {
-      background: var(--indigo-soft);
-      color: var(--indigo);
-      border-color: #c7d2fe;
-    }
-    .btn-ghost {
-      background: transparent;
-      color: #475569;
-    }
-    .btn-ghost:hover { background: var(--surface-alt); }
-    .btn-dark {
-      background: #0f172a;
-      color: #fff;
-    }
-    .btn-dark:hover { background: #1e293b; }
-    .btn-flex { flex: 1; }
-
-    /* Main Layout */
-    main {
-      padding: 24px 0 36px;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    /* Hero Banner */
-    .hero {
-      border-radius: 20px;
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #312e81 100%);
-      color: #fff;
-      padding: 24px;
-      box-shadow: var(--shadow-sm);
-    }
-    @media (min-width: 640px) {
-      .hero { padding: 30px; }
-    }
-    .hero-inner {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    @media (min-width: 768px) {
-      .hero-inner {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-      }
-    }
-    .hero-text { max-width: 640px; }
-    .hero-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.1);
-      color: #c7d2fe;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      margin-bottom: 10px;
-    }
-    .hero h2 {
-      margin: 0 0 8px;
-      font-size: 1.55rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-    }
-    @media (min-width: 640px) {
-      .hero h2 { font-size: 1.85rem; }
-    }
-    .hero p {
-      margin: 0;
-      font-size: 0.94rem;
-      color: #cbd5e1;
-      line-height: 1.55;
-    }
-
-    .stats-grid {
+    .calendar-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      flex-shrink: 0;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
     }
-    .stat-card {
-      border-radius: 14px;
-      padding: 12px 16px;
-      text-align: center;
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      min-width: 82px;
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-    .stat-card.emerald {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: rgba(52, 211, 153, 0.25);
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #0f0f13;
     }
-    .stat-card.indigo {
-      background: rgba(99, 102, 241, 0.2);
-      border-color: rgba(129, 140, 248, 0.25);
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #3f1d22;
+      border-radius: 9999px;
     }
-    .stat-value {
-      font-size: 1.45rem;
-      font-weight: 800;
-      line-height: 1.1;
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #dc2626;
     }
-    .stat-card.emerald .stat-value { color: #6ee7b7; }
-    .stat-card.indigo .stat-value { color: #c7d2fe; }
-    .stat-label {
-      font-size: 0.72rem;
-      color: #cbd5e1;
-      margin-top: 4px;
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
     }
-
-    /* Filter Bar */
-    .filter-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    @media (min-width: 1024px) {
-      .filter-bar {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-      }
-    }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .tier-tab {
-      padding: 8px 13px;
-      border-radius: var(--radius-sm);
-      border: none;
-      font-size: 0.84rem;
-      font-weight: 600;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-    .tier-tab.tab-all { background: var(--surface-alt); color: #334155; }
-    .tier-tab.tab-all:hover { background: #e2e8f0; }
-    .tier-tab.tab-all.active { background: #0f172a; color: #fff; }
-
-    .tier-tab.tab-acceptable { background: var(--emerald-soft); color: #065f46; }
-    .tier-tab.tab-acceptable:hover { background: #d1fae5; }
-    .tier-tab.tab-acceptable.active { background: var(--emerald); color: #fff; }
-
-    .tier-tab.tab-expensive { background: var(--amber-soft); color: #92400e; }
-    .tier-tab.tab-expensive:hover { background: #fef3c7; }
-    .tier-tab.tab-expensive.active { background: #f59e0b; color: #fff; }
-
-    .tier-tab.tab-dont-touch { background: var(--rose-soft); color: #9f1239; }
-    .tier-tab.tab-dont-touch:hover { background: #ffe4e6; }
-    .tier-tab.tab-dont-touch.active { background: var(--rose); color: #fff; }
-
-    .filter-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-    .search-wrap {
-      position: relative;
-      flex: 1;
-      min-width: 190px;
-    }
-    .search-icon {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #94a3b8;
-      pointer-events: none;
-    }
-    .search-input {
-      width: 100%;
-      padding: 8px 12px 8px 34px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      font-size: 0.875rem;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .search-input:focus {
-      background: #fff;
-      border-color: var(--indigo);
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
-    }
-    .checkbox-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      font-size: 0.84rem;
-      font-weight: 500;
-      color: #334155;
-      cursor: pointer;
-      user-select: none;
-    }
-    .checkbox-pill:hover { background: var(--surface-alt); }
-    .checkbox-pill input { width: 16px; height: 16px; accent-color: var(--indigo); cursor: pointer; }
-
-    /* Sections */
-    .sections-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 32px;
-    }
-    .tier-section {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .tier-header {
-      border-radius: var(--radius);
-      padding: 14px 18px;
-      border: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .tier-header.acceptable {
-      background: linear-gradient(90deg, #ecfdf5, #f0fdfa);
-      border-color: var(--emerald-border);
-    }
-    .tier-header.expensive {
-      background: linear-gradient(90deg, #fffbeb, #fff7ed);
-      border-color: var(--amber-border);
-    }
-    .tier-header.dont-touch {
-      background:
-        repeating-linear-gradient(-45deg, rgba(225, 29, 72, 0.055), rgba(225, 29, 72, 0.055) 10px, transparent 10px, transparent 20px),
-        linear-gradient(90deg, #fff1f2, #fdf4ff);
-      border-color: var(--rose-border);
-    }
-    .tier-title {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--text);
-    }
-    .tier-subtitle {
-      margin: 2px 0 0;
-      font-size: 0.84rem;
-      color: #475569;
-    }
-    .tier-count-badge {
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      border: 1px solid transparent;
-    }
-    .badge-acceptable { background: #d1fae5; color: #065f46; border-color: #a7f3d0; }
-    .badge-expensive { background: #fef3c7; color: #92400e; border-color: #fde68a; }
-    .badge-dont-touch { background: #ffe4e6; color: #9f1239; border-color: #fecdd3; }
-
-    /* Cards Grid */
-    .cards-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-    }
-    @media (min-width: 640px) {
-      .cards-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (min-width: 1024px) {
-      .cards-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-
-    .gift-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-    .gift-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
-    }
-    .gift-card.is-booked {
-      background: #f8fafc;
-    }
-
-    .card-media {
-      position: relative;
-      height: 132px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    .card-media.has-img { height: 185px; background: #ffffff; padding: 10px; border-bottom: 1px solid var(--border); }
-    .card-media.grad-acceptable { background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(20,184,166,0.12), rgba(6,182,212,0.16)); }
-    .card-media.grad-expensive { background: linear-gradient(135deg, rgba(245,158,11,0.18), rgba(249,115,22,0.12), rgba(234,179,8,0.16)); }
-    .card-media.grad-dont-touch { background: linear-gradient(135deg, rgba(225,29,72,0.16), rgba(217,70,239,0.12), rgba(168,85,247,0.16)); }
-    .card-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-    .card-media .emoji-art {
-      font-size: 3.1rem;
-      user-select: none;
-      line-height: 1;
-    }
-    .is-booked .card-media img,
-    .is-booked .card-media .emoji-art {
-      opacity: 0.5;
-      filter: grayscale(40%);
-    }
-
-    .status-pill {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 700;
-    }
-    .status-pill.free {
-      background: rgba(255, 255, 255, 0.94);
-      color: #047857;
-      border: 1px solid #a7f3d0;
-    }
-    .status-pill.danger {
-      background: var(--rose);
-      color: #fff;
-    }
-    .status-pill.booked {
-      background: rgba(15, 23, 42, 0.85);
-      color: #fff;
-    }
-
-    .price-pill {
-      position: absolute;
-      bottom: 10px;
-      left: 10px;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.95);
-      color: var(--text);
-      border: 1px solid rgba(226, 232, 240, 0.9);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .card-body {
-      padding: 16px 18px 18px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
-    .card-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .card-title {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 700;
-      line-height: 1.35;
-      color: var(--text);
-    }
-    .is-booked .card-title {
-      text-decoration: line-through;
-      color: #64748b;
-    }
-    .icon-btn {
-      background: transparent;
-      border: none;
-      padding: 5px;
-      border-radius: 8px;
-      color: #94a3b8;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: color 0.15s, background 0.15s;
-    }
-    .icon-btn:hover {
-      color: var(--rose);
-      background: var(--rose-soft);
-    }
-    .icon-btn.edit-btn:hover {
-      color: var(--indigo);
-      background: var(--indigo-soft);
-    }
-    .card-head-actions {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      flex-shrink: 0;
-    }
-    .card-desc {
-      margin: 6px 0 0;
-      font-size: 0.85rem;
-      color: #475569;
-      line-height: 1.5;
-    }
-
-    .booking-box {
-      border-radius: var(--radius-sm);
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      padding: 9px 12px;
-      font-size: 0.78rem;
-    }
-    .booking-who {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 600;
-      color: #1e293b;
-    }
-    .booking-who .icon { color: var(--emerald); }
-    .booking-note {
-      margin: 4px 0 0;
-      font-style: italic;
-      color: #475569;
-    }
-
-    .card-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* Empty state */
-    .empty-state {
-      text-align: center;
-      padding: 48px 20px;
-      background: var(--surface);
-      border-radius: var(--radius);
-      border: 1px dashed #cbd5e1;
-    }
-    .empty-state h3 { margin: 8px 0 4px; font-size: 1rem; }
-    .empty-state p { margin: 0 0 16px; font-size: 0.88rem; color: var(--text-muted); }
-
-    /* Footer */
-    .site-footer {
-      border-top: 1px solid var(--border);
-      padding: 24px 0 36px;
-      margin-top: 12px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-    .footer-inner {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      align-items: flex-start;
-      justify-content: space-between;
-    }
-    @media (min-width: 640px) {
-      .footer-inner { flex-direction: row; align-items: center; }
-    }
-    .footer-inner code {
-      background: #e2e8f0;
-      color: #0f172a;
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.75rem;
-    }
-    .link-btn {
-      background: none;
-      border: none;
-      padding: 0;
-      color: var(--text-muted);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      font-size: 0.78rem;
-    }
-    .link-btn:hover { color: var(--text); }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(15, 23, 42, 0.52);
-      backdrop-filter: blur(3px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      width: 100%;
-      max-width: 460px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 22px;
-      box-shadow: var(--shadow-lg);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .modal-card.wide { max-width: 560px; }
-    .modal-card.narrow { max-width: 380px; }
-    .modal-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .modal-title {
-      margin: 0;
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .modal-sub {
-      margin: 3px 0 0;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-    .modal-badge {
-      display: inline-block;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-      margin-bottom: 6px;
-    }
-    .danger-alert {
-      border-radius: 12px;
-      background: var(--rose-soft);
-      border: 1px solid var(--rose-border);
-      padding: 10px 12px;
-      font-size: 0.82rem;
-      color: #9f1239;
-    }
-
-    .form-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-    @media (min-width: 500px) {
-      .form-row.cols-2 { grid-template-columns: 1fr 1fr; }
-      .form-row.cols-3 { grid-template-columns: 1fr 2fr; }
-    }
-    .field label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 4px;
-    }
-    .field input[type="text"],
-    .field input[type="url"],
-    .field select,
-    .field textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 11px;
-      border: 1px solid #cbd5e1;
-      font-size: 0.88rem;
-      color: var(--text);
-      background: #fff;
-      outline: none;
-    }
-    .field input:focus,
-    .field select:focus,
-    .field textarea:focus {
-      border-color: var(--indigo);
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
-    }
-    .field textarea { resize: none; }
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
-      color: #475569;
-      cursor: pointer;
-    }
-    .checkbox-row input { width: 16px; height: 16px; accent-color: var(--indigo); }
-    .modal-footer {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 4px;
-    }
-    .modal-footer.spread { justify-content: space-between; }
-    .error-text {
-      color: var(--rose);
-      font-size: 0.76rem;
-      margin: 4px 0 0;
-    }
-    .code-area {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      background: #0f172a;
-      color: #6ee7b7;
-      border: none;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.75rem;
-      line-height: 1.5;
-      outline: none;
-    }
-
-    /* Toast */
-    .toast-container {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 60;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      pointer-events: none;
-    }
-    .toast {
-      pointer-events: auto;
-      padding: 11px 16px;
-      border-radius: 12px;
-      background: #0f172a;
-      color: #fff;
-      font-size: 0.85rem;
-      font-weight: 500;
-      box-shadow: var(--shadow-lg);
-      max-width: 300px;
-      animation: slideUp 0.22s ease-out forwards;
-    }
-    .toast.error { background: var(--rose); }
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Confetti canvas */
-    #confettiCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 70;
-    }
-
-    @media (max-width: 520px) {
-      .hide-xs { display: none; }
+    .pulse-soft {
+      animation: pulseSoft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen bg-surface-950 text-zinc-100 antialiased selection:bg-red-600/35 selection:text-red-100">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
 
-  <canvas id="confettiCanvas"></canvas>
-
-  <!-- Header -->
-  <header class="site-header">
-    <div class="container header-inner">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="8" width="18" height="4" rx="1"></rect>
-            <path d="M12 8v13"></path>
-            <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path>
-            <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path>
-          </svg>
+    <!-- Top Header -->
+    <header class="bg-surface-900/95 border border-red-900/45 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/50 relative overflow-hidden">
+      <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-red-600 to-transparent"></div>
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <!-- Eclipse Enforces Crest Logo -->
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-red-600 via-red-700 to-zinc-950 border border-red-500/50 flex items-center justify-center shadow-lg shadow-red-600/25 shrink-0">
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="18" cy="18" r="12" stroke="#fca5a5" stroke-width="1.6" stroke-opacity="0.45" />
+              <path d="M22.5 8.2A10.5 10.5 0 1 0 26.8 24.4A8.4 8.4 0 1 1 22.5 8.2Z" fill="#ffffff" />
+              <path d="M21 11.5L27 18L21 24.5L23.2 18L21 11.5Z" fill="#ef4444" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white uppercase">Eclipse Enforces</h1>
+              <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-red-600/20 text-red-300 border border-red-500/40">Cast Hub</span>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Календарь кастера · Основной и Академический составы</p>
+          </div>
         </div>
+
+        <!-- Role Switcher & Primary Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center bg-surface-950 p-1 rounded-xl border border-zinc-800" role="group" aria-label="Переключатель роли">
+            <button id="roleManagerBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+              <i data-lucide="briefcase" class="w-4 h-4"></i>
+              <span>Менеджер</span>
+            </button>
+            <button id="roleCasterBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+              <i data-lucide="headphones" class="w-4 h-4"></i>
+              <span>Кастер</span>
+            </button>
+          </div>
+
+          <button id="addEventHeaderBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-xs sm:text-sm transition-colors shadow-md shadow-red-600/30">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Добавить турнир</span>
+          </button>
+
+          <button id="toggleFinanceBtn" type="button" title="Скрыть или показать суммы выплат (удобно при демонстрации экрана)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-zinc-700/80 text-xs sm:text-sm font-medium transition-colors">
+            <i data-lucide="eye" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toggleFinanceLabel" class="hidden sm:inline">Финансы</span>
+          </button>
+
+          <button id="copySummaryBtn" type="button" title="Скопировать сводку для Telegram / Discord" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-zinc-700/80 text-xs sm:text-sm font-medium transition-colors">
+            <i data-lucide="copy" class="w-4 h-4 text-red-400"></i>
+            <span class="hidden sm:inline">Сводка</span>
+          </button>
+
+          <button id="dataModalBtn" type="button" title="Импорт / Экспорт и сброс стенда" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-zinc-700/80 text-xs sm:text-sm font-medium transition-colors">
+            <i data-lucide="database" class="w-4 h-4 text-zinc-400"></i>
+            <span class="hidden sm:inline">JSON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Role Banner -->
+      <div id="roleBanner" class="mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap"></div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
         <div>
-          <h1 id="ownerTitle" class="brand-title">Мой Вишлист</h1>
-          <p id="syncStatusText" class="sync-status">
-            <span id="syncDot" class="sync-dot"></span>
-            <span id="syncLabel">Локальный режим · подключи Firebase для друзей</span>
-          </p>
+          <p class="text-xs text-zinc-400 font-medium">Всего в месяце</p>
+          <p id="statTotal" class="text-2xl font-bold text-white mt-1">0</p>
+          <p id="statRosters" class="text-[11px] text-zinc-400 mt-0.5">Осн: 0 · Акад: 0</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-red-600/15 border border-red-500/25 flex items-center justify-center text-red-400">
+          <i data-lucide="calendar-days" class="w-5 h-5"></i>
         </div>
       </div>
 
-      <div class="header-actions">
-        <button id="toggleSurpriseBtn" type="button" class="btn btn-outline" title="Скрыть имена тех, кто забронировал подарки">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
-            <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
-            <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
-            <line x1="2" y1="2" x2="22" y2="22"></line>
-          </svg>
-          <span id="surpriseBtnLabel">Режим сюрприза</span>
-        </button>
-
-        <button id="toggleOwnerBtn" type="button" class="btn btn-surprise-active" title="Включить или скрыть кнопки редактирования карточек">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20h9"></path>
-            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-          </svg>
-          <span id="ownerBtnLabel">Редактор: вкл</span>
-        </button>
-
-        <button id="openAddModalBtn" type="button" class="btn btn-primary">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          <span>Добавить</span>
-        </button>
-
-        <button id="openExportModalBtn" type="button" class="btn btn-outline" title="Экспортировать список для публикации">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="16 18 22 12 16 6"></polyline>
-            <polyline points="8 6 2 12 8 18"></polyline>
-          </svg>
-          <span class="hide-xs">Код списка</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="hero-inner">
-        <div class="hero-text">
-          <span class="hero-pill">✨ Для друзей и близких</span>
-          <h2 id="heroHeading">Выбирай, бронируй, не дари дубликаты</h2>
-          <p id="heroSubtitle">
-            Всё честно поделено на три уровня боли для кошелька. Нажми «Забронировать» на любом подарке, чтобы остальные видели, что он уже занят.
-          </p>
+      <div class="bg-surface-900 border border-emerald-500/25 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-emerald-300/90 font-medium">Могу откастить</p>
+          <p id="statYes" class="text-2xl font-bold text-emerald-400 mt-1">0</p>
+          <p class="text-[11px] text-zinc-400 mt-0.5">Подтверждено</p>
         </div>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div id="statTotal" class="stat-value">0</div>
-            <div class="stat-label">Всего</div>
-          </div>
-          <div class="stat-card emerald">
-            <div id="statAvailable" class="stat-value">0</div>
-            <div class="stat-label">Свободно</div>
-          </div>
-          <div class="stat-card indigo">
-            <div id="statBooked" class="stat-value">0</div>
-            <div class="stat-label">Занято</div>
-          </div>
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-400">
+          <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="bg-surface-900 border border-red-500/30 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-red-300/90 font-medium">Не смогу</p>
+          <p id="statNo" class="text-2xl font-bold text-red-400 mt-1">0</p>
+          <p class="text-[11px] text-zinc-400 mt-0.5">Нужна замена</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-red-500/15 flex items-center justify-center text-red-400">
+          <i data-lucide="x-circle" class="w-5 h-5"></i>
+        </div>
+      </div>
+
+      <div class="bg-surface-900 border border-amber-500/25 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-amber-300/90 font-medium">Ожидает ответа</p>
+          <p id="statPending" class="text-2xl font-bold text-amber-400 mt-1">0</p>
+          <p class="text-[11px] text-zinc-400 mt-0.5">Нужно отметить</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-400">
+          <i data-lucide="clock" class="w-5 h-5"></i>
         </div>
       </div>
     </section>
 
-    <!-- Filters -->
-    <section class="filter-bar">
-      <div id="categoryTabs" class="tabs" role="tablist" aria-label="Секции вишлиста">
-        <button type="button" data-tier="all" class="tier-tab tab-all active">Все секции</button>
-        <button type="button" data-tier="acceptable" class="tier-tab tab-acceptable">🟢 Приемлемо</button>
-        <button type="button" data-tier="expensive" class="tier-tab tab-expensive">🟡 Дорого</button>
-        <button type="button" data-tier="dont-touch" class="tier-tab tab-dont-touch">🔥 Пипец дорого — не трогать</button>
-      </div>
-
-      <div class="filter-controls">
-        <div class="search-wrap">
-          <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input id="searchInput" type="text" class="search-input" placeholder="Найти подарок..." />
+    <!-- Finance & Payouts Panel (Visible to Caster & Manager, toggleable for privacy) -->
+    <section id="financeSection" class="bg-surface-900 border border-red-900/45 rounded-2xl p-4 sm:p-5 shadow-lg shadow-black/30">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-red-600/15 border border-red-500/35 flex items-center justify-center text-red-400 shrink-0 mt-0.5">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-sm sm:text-base font-bold text-white">Предварительные выплаты за месяц</h2>
+              <span class="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-300 border border-zinc-700">
+                <i data-lucide="lock" class="w-3 h-3 text-red-400"></i>
+                Кастер · Менеджер · CEO
+              </span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-0.5">Учитываются игры со статусом «Откащу» и выбранным тарифом (BO1 / BO3 лёгкий / BO3 тяжёлый)</p>
+          </div>
         </div>
 
-        <label class="checkbox-pill">
-          <input id="onlyAvailableToggle" type="checkbox" />
-          <span>Только свободные</span>
-        </label>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="tariffGuideBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-600/15 hover:bg-red-600/25 text-red-200 border border-red-500/35 text-xs font-semibold transition-colors">
+            <i data-lucide="book-open" class="w-4 h-4 text-red-400"></i>
+            <span>Памятка по тарифам (CEO / Менеджер)</span>
+          </button>
+          <button id="copyPayoutReportBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/35 text-xs font-semibold transition-colors">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+            <span>Отчёт по выплатам</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Payout Metrics Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+        <div class="bg-surface-950/90 border border-emerald-500/30 rounded-xl p-3.5">
+          <p class="text-[11px] font-medium text-emerald-300/90 uppercase tracking-wider">Итого к выплате</p>
+          <p id="payoutTotal" class="text-2xl font-extrabold text-emerald-400 mt-1">0 ₽</p>
+          <p id="payoutCastsCount" class="text-[11px] text-zinc-400 mt-0.5">0 оплачиваемых матчей</p>
+        </div>
+
+        <div class="bg-surface-950/90 border border-zinc-800 rounded-xl p-3.5">
+          <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">По составам</p>
+          <div class="mt-1.5 space-y-1.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-red-300 inline-flex items-center gap-1.5 font-medium">
+                <span class="inline-flex items-center justify-center w-4 h-4 rounded bg-red-600/25 border border-red-500/50">
+                  <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#ef4444"/><path d="M9.6 4.6A3.4 3.4 0 1 0 11 10A2.7 2.7 0 1 1 9.6 4.6Z" fill="#070709"/></svg>
+                </span>
+                Основной
+              </span>
+              <span id="payoutMain" class="font-bold text-white">0 ₽</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-zinc-200 inline-flex items-center gap-1.5 font-medium">
+                <span class="inline-flex items-center justify-center w-4 h-4 rounded bg-zinc-800 border border-zinc-500/60">
+                  <svg viewBox="0 0 16 16" class="w-3 h-3" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#e4e4e7"/><path d="M8 4.4L9.2 7L11.8 7.3L9.8 9.1L10.3 11.6L8 10.3L5.7 11.6L6.2 9.1L4.2 7.3L6.8 7L8 4.4Z" fill="#dc2626"/></svg>
+                </span>
+                Академия
+              </span>
+              <span id="payoutAcademy" class="font-bold text-white">0 ₽</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-surface-950/90 border border-zinc-800 rounded-xl p-3.5 sm:col-span-2">
+          <p class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Разбивка по тарифам</p>
+          <div class="grid grid-cols-3 gap-2 mt-1.5 text-xs">
+            <div class="bg-surface-900 border border-zinc-800/90 rounded-lg px-2.5 py-1.5">
+              <div class="text-[10px] text-zinc-400">BO1 · 300 ₽</div>
+              <div id="payoutBo1" class="font-bold text-zinc-100 mt-0.5">0 шт · 0 ₽</div>
+            </div>
+            <div class="bg-surface-900 border border-zinc-700/90 rounded-lg px-2.5 py-1.5">
+              <div class="text-[10px] text-zinc-300">BO3 лёгкий · 1000 ₽</div>
+              <div id="payoutBo3Easy" class="font-bold text-white mt-0.5">0 шт · 0 ₽</div>
+            </div>
+            <div class="bg-surface-900 border border-red-500/35 rounded-lg px-2.5 py-1.5">
+              <div class="text-[10px] text-red-300">BO3 тяжёлый · 1500 ₽</div>
+              <div id="payoutBo3Hard" class="font-bold text-red-200 mt-0.5">0 шт · 0 ₽</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact CEO / Manager Transparency Strip -->
+      <div class="mt-3 px-3 py-2 rounded-xl bg-surface-950/75 border border-zinc-800/90 text-[11px] text-zinc-400 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span class="font-semibold text-zinc-200">Шкала тарифов:</span>
+        <span><strong class="text-zinc-200">300 ₽</strong> — BO1</span>
+        <span><strong class="text-zinc-100">1 000 ₽</strong> — BO3 лёгкий</span>
+        <span><strong class="text-red-300">1 500 ₽</strong> — BO3 тяжёлый (растянутое расписание на весь день или близкие игры, даже при 2 картах)</span>
       </div>
     </section>
 
-    <!-- Sections -->
-    <div id="sectionsContainer" class="sections-stack"></div>
+    <!-- Toolbar: Month Nav + Filters + View Mode -->
+    <section class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Month Controls -->
+        <div class="flex items-center gap-2">
+          <button id="prevMonthBtn" type="button" aria-label="Предыдущий месяц" class="p-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700/80 text-zinc-200 transition-colors">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <h2 id="currentMonthLabel" class="text-base sm:text-lg font-bold text-white min-w-[165px] text-center capitalize"></h2>
+          <button id="nextMonthBtn" type="button" aria-label="Следующий месяц" class="p-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700/80 text-zinc-200 transition-colors">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+          <button id="todayBtn" type="button" class="ml-1 px-3 py-1.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-zinc-700/80 text-xs font-semibold text-zinc-300 transition-colors">
+            Сегодня
+          </button>
+        </div>
 
-    <!-- Empty State -->
-    <div id="emptyState" class="empty-state hidden">
-      <div style="font-size: 2.4rem;">🎁</div>
-      <h3>Ничего не нашлось</h3>
-      <p>Попробуй сбросить фильтр или добавить новое желание.</p>
-      <button id="resetFiltersBtn" type="button" class="btn btn-dark">Сбросить фильтры</button>
-    </div>
-  </main>
+        <!-- View Mode Toggle -->
+        <div class="flex items-center justify-between md:justify-end gap-2">
+          <div class="inline-flex bg-surface-950 p-1 rounded-xl border border-zinc-800">
+            <button id="viewCalendarBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+              <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+              <span>Календарь</span>
+            </button>
+            <button id="viewListBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+              <i data-lucide="list" class="w-3.5 h-3.5"></i>
+              <span>Список</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p style="margin: 0;">
-        Совет: чтобы брони синхронизировались у всех друзей, вставь ссылку своей бесплатной базы Firebase в переменную <code>FIREBASE_DB_URL</code> в коде файла.
-      </p>
-      <button id="resetDemoBtn" type="button" class="link-btn">Сбросить локальные данные</button>
-    </div>
-  </footer>
+      <!-- Filters: Roster (with Team Icons) & Status -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pt-2.5 border-t border-zinc-800/80">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-zinc-400 mr-0.5">Состав:</span>
+          <button data-roster-filter="all" type="button" class="roster-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">Все</button>
+          <button data-roster-filter="main" type="button" class="roster-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1.5">
+            <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 shrink-0" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#ef4444"/><path d="M9.6 4.6A3.4 3.4 0 1 0 11 10A2.7 2.7 0 1 1 9.6 4.6Z" fill="#070709"/></svg>
+            <span>Основной</span>
+          </button>
+          <button data-roster-filter="academy" type="button" class="roster-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1.5">
+            <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 shrink-0" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#e4e4e7"/><path d="M8 4.4L9.2 7L11.8 7.3L9.8 9.1L10.3 11.6L8 10.3L5.7 11.6L6.2 9.1L4.2 7.3L6.8 7L8 4.4Z" fill="#dc2626"/></svg>
+            <span>Академия</span>
+          </button>
 
-  <!-- MODAL: Book Item -->
-  <div id="bookModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-head">
+          <span class="hidden sm:inline text-zinc-700 mx-1">|</span>
+
+          <span class="text-xs font-medium text-zinc-400 mr-0.5">Статус:</span>
+          <button data-status-filter="all" type="button" class="status-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">Все</button>
+          <button data-status-filter="can" type="button" class="status-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">✓ Откащу</button>
+          <button data-status-filter="cannot" type="button" class="status-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">✕ Не смогу</button>
+          <button data-status-filter="pending" type="button" class="status-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">⏳ Ждет</button>
+        </div>
+
+        <!-- Compact Legend with Team Icons -->
+        <div class="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400">
+          <span class="inline-flex items-center gap-1">
+            <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#ef4444"/><path d="M9.6 4.6A3.4 3.4 0 1 0 11 10A2.7 2.7 0 1 1 9.6 4.6Z" fill="#070709"/></svg>
+            Основной
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#e4e4e7"/><path d="M8 4.4L9.2 7L11.8 7.3L9.8 9.1L10.3 11.6L8 10.3L5.7 11.6L6.2 9.1L4.2 7.3L6.8 7L8 4.4Z" fill="#dc2626"/></svg>
+            Академия
+          </span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2.5 rounded-sm border border-dashed border-zinc-400"></span>Условная дата</span>
+          <span class="inline-flex items-center gap-1 text-amber-300"><i data-lucide="zap" class="w-3 h-3"></i>2 состава в день</span>
+        </div>
+      </div>
+
+      <!-- Filter Row: Game Classification -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-800/60">
+        <span class="text-xs font-medium text-zinc-400 mr-0.5">Тип игры:</span>
+        <button data-type-filter="all" type="button" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">Все</button>
+        <button data-type-filter="confirmed" type="button" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">📌 Точная дата</button>
+        <button data-type-filter="tentative" type="button" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">~ Примерные даты</button>
+        <button data-type-filter="conditional" type="button" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">🏆 При победе</button>
+        <button data-type-filter="swiss" type="button" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">🔀 Швейцарка</button>
+        <button data-type-filter="day_of" type="button" class="type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors">⚡ День в день</button>
+      </div>
+    </section>
+
+    <!-- Main Content Area: Calendar or List -->
+    <main id="calendarSection" class="bg-surface-900 border border-zinc-800/90 rounded-2xl overflow-hidden shadow-xl shadow-black/40">
+      <!-- Weekday Headers -->
+      <div class="calendar-grid bg-surface-850 border-b border-zinc-800 text-center text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400">
+        <div class="py-2.5">Пн</div>
+        <div class="py-2.5">Вт</div>
+        <div class="py-2.5">Ср</div>
+        <div class="py-2.5">Чт</div>
+        <div class="py-2.5">Пт</div>
+        <div class="py-2.5 text-red-300/90">Сб</div>
+        <div class="py-2.5 text-red-300/90">Вс</div>
+      </div>
+      <!-- Days Grid -->
+      <div id="calendarGrid" class="calendar-grid bg-zinc-800/60 gap-px"></div>
+    </main>
+
+    <!-- List View Section -->
+    <section id="listSection" class="hidden space-y-3"></section>
+
+    <!-- Quick Upcoming Panel -->
+    <section id="quickActionPanel" class="bg-surface-900 border border-zinc-800/90 rounded-2xl p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-2 mb-3.5 flex-wrap">
         <div>
-          <span id="bookModalBadge" class="modal-badge"></span>
-          <h3 id="bookModalTitle" class="modal-title">Забронировать подарок</h3>
+          <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+            <i data-lucide="zap" class="w-4 h-4 text-red-500"></i>
+            <span>Быстрая отметка турниров и тарифов в этом месяце</span>
+          </h3>
+          <p class="text-xs text-zinc-400 mt-0.5">Меняйте статус и тариф в один клик или нажмите на название турнира, чтобы открыть заметки и детали</p>
         </div>
-        <button type="button" data-close-modal="bookModal" class="icon-btn" aria-label="Закрыть">
-          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
       </div>
+      <div id="quickListContainer" class="space-y-2"></div>
+    </section>
+  </div>
 
-      <div id="bookDangerWarning" class="danger-alert hidden">
-        <strong>Осторожно!</strong> Это секция «Пипец дорого — не трогать». Ты точно уверен(а), что готов(а) на такой подвиг? 😅
+  <!-- Event Detail & Caster Marking Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-surface-900 border border-zinc-700/90 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div id="detailHeaderAccent" class="h-1.5 w-full bg-red-600 shrink-0"></div>
+      <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="detailRosterBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full border"></span>
+              <span id="detailStatusBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full border"></span>
+              <span id="detailTypeBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full border"></span>
+            </div>
+            <h3 id="detailTitle" class="text-lg sm:text-xl font-bold text-white leading-snug"></h3>
+          </div>
+          <button id="closeDetailModalBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm bg-surface-950/90 border border-zinc-800 rounded-xl p-3.5">
+          <div class="flex items-center gap-2 text-zinc-300">
+            <i data-lucide="calendar" class="w-4 h-4 text-red-400 shrink-0"></i>
+            <span id="detailDates"></span>
+          </div>
+          <div class="flex items-center gap-2 text-zinc-300">
+            <i data-lucide="clock" class="w-4 h-4 text-red-400 shrink-0"></i>
+            <span id="detailTime"></span>
+          </div>
+          <div class="sm:col-span-2 flex items-center gap-2 text-zinc-300 pt-1 border-t border-zinc-800/80">
+            <i data-lucide="external-link" class="w-4 h-4 text-red-400 shrink-0"></i>
+            <a id="detailLink" href="#" target="_blank" rel="noopener noreferrer" class="text-red-400 hover:text-red-300 underline underline-offset-2 truncate"></a>
+            <span id="detailNoLink" class="text-zinc-500 italic hidden">Ссылка не указана</span>
+          </div>
+          <div id="detailTypeHintWrap" class="sm:col-span-2 text-xs text-zinc-400 pt-1 border-t border-zinc-800/80">
+            <span class="font-semibold text-zinc-300">Формат расписания:</span>
+            <span id="detailTypeHint"></span>
+          </div>
+        </div>
+
+        <!-- Caster Availability Controls -->
+        <div class="space-y-2.5">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400">Статус кастера</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-set-status="can" type="button" class="detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all">
+              <i data-lucide="check" class="w-4 h-4"></i>
+              <span>Откащу</span>
+            </button>
+            <button data-set-status="cannot" type="button" class="detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all">
+              <i data-lucide="x" class="w-4 h-4"></i>
+              <span>Не смогу</span>
+            </button>
+            <button data-set-status="pending" type="button" class="detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all">
+              <i data-lucide="help-circle" class="w-4 h-4"></i>
+              <span>Ожидает</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Payout & Tariff Block inside Detail Modal -->
+        <div id="detailFinanceBlock" class="bg-surface-950/90 border border-red-900/45 rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label class="text-xs font-semibold uppercase tracking-wider text-red-300 flex items-center gap-1.5">
+              <i data-lucide="coins" class="w-3.5 h-3.5"></i>
+              <span>Тариф и предварительная выплата</span>
+            </label>
+            <span id="detailPayoutPreview" class="text-xs font-bold text-emerald-400">0 ₽</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button data-set-tariff="none" type="button" class="detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center">Не задан</button>
+            <button data-set-tariff="bo1" type="button" class="detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center">BO1 · 300 ₽</button>
+            <button data-set-tariff="bo3_easy" type="button" class="detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center">BO3 лёгк · 1000 ₽</button>
+            <button data-set-tariff="bo3_hard" type="button" class="detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center">BO3 тяж · 1500 ₽</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+            <div>
+              <label for="detailGamesCount" class="block text-[11px] font-medium text-zinc-400 mb-1">Кол-во матчей</label>
+              <select id="detailGamesCount" class="w-full bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-red-500">
+                <option value="1">1 матч</option>
+                <option value="2">2 матча</option>
+                <option value="3">3 матча</option>
+                <option value="4">4 матча</option>
+                <option value="5">5 матчей</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="detailTariffReason" class="block text-[11px] font-medium text-zinc-400 mb-1">Пометка по тарифу (для Менеджера / CEO)</label>
+              <div class="flex gap-1.5">
+                <input id="detailTariffReason" type="text" placeholder="Например: Ожидание весь день / близкие 2 карты (16:14)" class="flex-1 bg-surface-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+                <button id="saveTariffReasonBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-[11px] font-semibold text-red-200 shrink-0">
+                  Ок
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="hardReasonPresets" class="hidden flex-wrap items-center gap-1.5 pt-0.5">
+            <span class="text-[10px] text-red-300/90 font-medium">Быстрое обоснование тяжёлого BO3:</span>
+            <button type="button" data-reason-preset="Плохое расписание — ожидание растянулось на весь день" class="px-2 py-0.5 rounded-md bg-red-600/15 hover:bg-red-600/25 border border-red-500/35 text-[10px] text-red-200 transition-colors">Ожидание весь день</button>
+            <button type="button" data-reason-preset="Близкие напряжённые игры (в т.ч. на 2 картах)" class="px-2 py-0.5 rounded-md bg-red-600/15 hover:bg-red-600/25 border border-red-500/35 text-[10px] text-red-200 transition-colors">Близкие игры</button>
+          </div>
+        </div>
+
+        <!-- Separated Notes Section: Manager Note vs Caster Note -->
+        <div class="grid grid-cols-1 gap-3 pt-1">
+          <!-- Manager Note Field -->
+          <div id="detailManagerNoteWrap" class="bg-red-950/25 border border-red-800/40 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="detailManagerNote" class="text-xs font-semibold text-red-300 flex items-center gap-1.5">
+                <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+                <span>Заметка менеджера</span>
+              </label>
+              <span id="managerNoteModeBadge" class="text-[10px] text-zinc-400"></span>
+            </div>
+            <div class="flex gap-2">
+              <input id="detailManagerNote" type="text" placeholder="Указания по трансляции, приоритет, задержки GOTV..." class="flex-1 bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 disabled:opacity-65 disabled:cursor-not-allowed" />
+              <button id="saveManagerNoteBtn" type="button" class="px-3 py-2 rounded-xl bg-red-600/25 hover:bg-red-600/35 border border-red-500/45 text-xs font-semibold text-red-200 transition-colors shrink-0">
+                Сохранить
+              </button>
+            </div>
+          </div>
+
+          <!-- Caster Note Field -->
+          <div class="bg-zinc-900/90 border border-zinc-700/80 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="detailCasterNote" class="text-xs font-semibold text-zinc-200 flex items-center gap-1.5">
+                <i data-lucide="headphones" class="w-3.5 h-3.5 text-red-400"></i>
+                <span>Заметка кастера</span>
+              </label>
+              <span id="casterNoteModeBadge" class="text-[10px] text-zinc-400"></span>
+            </div>
+            <div class="flex gap-2">
+              <input id="detailCasterNote" type="text" placeholder="Например: Успею ко 2-й карте, или занят до 19:00 МСК" class="flex-1 bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 disabled:opacity-65 disabled:cursor-not-allowed" />
+              <button id="saveCasterNoteBtn" type="button" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs font-semibold text-white transition-colors shrink-0">
+                Сохранить
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manager Actions Footer -->
+        <div id="detailManagerActions" class="flex items-center justify-between gap-2 pt-3 border-t border-zinc-800">
+          <button id="deleteEventBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-400 hover:bg-red-500/15 border border-red-500/30 transition-colors">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Удалить</span>
+          </button>
+          <button id="editEventBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-surface-800 hover:bg-surface-700 text-white border border-zinc-700 transition-colors">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+            <span>Редактировать турнир</span>
+          </button>
+        </div>
       </div>
-
-      <form id="bookForm" class="form-stack">
-        <input type="hidden" id="bookItemId" />
-        <div class="field">
-          <label for="bookerName">Твоё имя или ник *</label>
-          <input id="bookerName" type="text" required maxlength="40" placeholder="Например, Саша или «Тайный Санта»" />
-        </div>
-
-        <div class="field">
-          <label for="bookerNote">Комментарий (необязательно)</label>
-          <input id="bookerNote" type="text" maxlength="80" placeholder="Например: скидываемся втроём с Катей" />
-        </div>
-
-        <div class="field">
-          <label for="bookerPin">Секретный код для отмены (необязательно)</label>
-          <input id="bookerPin" type="text" maxlength="12" placeholder="Например, 1234 — чтобы только ты мог(ла) снять бронь" />
-        </div>
-
-        <label class="checkbox-row">
-          <input id="bookerAnonymous" type="checkbox" />
-          <span>Не показывать моё имя на карточке (будет просто «Забронировано»)</span>
-        </label>
-
-        <div class="modal-footer">
-          <button type="button" data-close-modal="bookModal" class="btn btn-ghost">Отмена</button>
-          <button type="submit" id="confirmBookBtn" class="btn btn-primary">Забронировать</button>
-        </div>
-      </form>
     </div>
   </div>
 
-  <!-- MODAL: Unbook Item -->
-  <div id="unbookModal" class="modal-backdrop hidden">
-    <div class="modal-card narrow">
-      <div class="modal-head">
-        <h3 class="modal-title">Снять бронь?</h3>
-        <button type="button" data-close-modal="unbookModal" class="icon-btn" aria-label="Закрыть">
-          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
+  <!-- Add / Edit Tournament Modal (Manager) -->
+  <div id="formModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-surface-900 border border-zinc-700/90 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between shrink-0">
+        <h3 id="formModalTitle" class="text-base sm:text-lg font-bold text-white">Добавить турнир</h3>
+        <button id="closeFormModalBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p id="unbookDesc" style="margin: 0; font-size: 0.88rem; color: #475569;"></p>
-      <form id="unbookForm" class="form-stack">
-        <input type="hidden" id="unbookItemId" />
-        <div id="unbookPinWrap" class="field hidden">
-          <label for="unbookPinInput">Введи секретный код, указанный при брони</label>
-          <input id="unbookPinInput" type="text" placeholder="Код отмены" />
-          <p id="unbookPinError" class="error-text hidden">Неверный код. Попробуй ещё раз.</p>
-        </div>
-        <div class="modal-footer">
-          <button type="button" data-close-modal="unbookModal" class="btn btn-ghost">Оставить</button>
-          <button type="submit" class="btn btn-danger">Снять бронь</button>
-        </div>
-      </form>
-    </div>
-  </div>
+      <form id="eventForm" class="p-5 space-y-3.5 overflow-y-auto custom-scroll">
+        <input type="hidden" id="formEventId" />
 
-  <!-- MODAL: Add Gift -->
-  <div id="addModal" class="modal-backdrop hidden">
-    <div class="modal-card wide">
-      <div class="modal-head">
         <div>
-          <h3 id="addModalTitle" class="modal-title">Добавить желание в список</h3>
-          <p id="addModalSub" class="modal-sub">Изменения сразу появятся на странице (а с Firebase — и у всех друзей).</p>
-        </div>
-        <button type="button" data-close-modal="addModal" class="icon-btn" aria-label="Закрыть">
-          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-
-      <form id="addForm" class="form-stack">
-        <input type="hidden" id="editGiftId" />
-        <div class="field">
-          <label for="giftTitle">Название подарка *</label>
-          <input id="giftTitle" type="text" required maxlength="80" placeholder="Например: Кофеварка гейзерная Bialetti" />
+          <label for="formTitle" class="block text-xs font-semibold text-zinc-300 mb-1.5">Название турнира / матча *</label>
+          <input id="formTitle" type="text" required placeholder="Например: CCT Season 3 Europe Series #15" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
         </div>
 
-        <div class="form-row cols-2">
-          <div class="field">
-            <label for="giftTier">Секция *</label>
-            <select id="giftTier">
-              <option value="acceptable">🟢 Приемлемо</option>
-              <option value="expensive">🟡 Дорого</option>
-              <option value="dont-touch">🔥 Пипец дорого — не трогать</option>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="formRoster" class="block text-xs font-semibold text-zinc-300 mb-1.5">Состав *</label>
+            <select id="formRoster" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500">
+              <option value="main">Eclipse Enforces (Основной)</option>
+              <option value="academy">Eclipse Academy (Академия)</option>
             </select>
           </div>
-          <div class="field">
-            <label for="giftPrice">Примерная цена *</label>
-            <input id="giftPrice" type="text" required maxlength="30" placeholder="Например: ~3 500 ₽" />
+          <div>
+            <label for="formGameType" class="block text-xs font-semibold text-zinc-300 mb-1.5">Классификация игры *</label>
+            <select id="formGameType" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500">
+              <option value="confirmed">📌 Точная дата (подтверждено)</option>
+              <option value="tentative">~ Примерные даты турнира</option>
+              <option value="conditional">🏆 Следующая игра (при победе)</option>
+              <option value="swiss">🔀 Швейцарская система</option>
+              <option value="day_of">⚡ День в день / TBA от оргов</option>
+            </select>
           </div>
         </div>
 
-        <div class="form-row cols-3">
-          <div class="field">
-            <label for="giftEmoji">Эмодзи</label>
-            <input id="giftEmoji" type="text" maxlength="4" value="🎁" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="formStartDate" class="block text-xs font-semibold text-zinc-300 mb-1.5">Дата начала *</label>
+            <input id="formStartDate" type="date" required class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500" />
           </div>
-          <div class="field">
-            <label for="giftUrl">Ссылка на магазин (необязательно)</label>
-            <input id="giftUrl" type="url" placeholder="https://..." />
+          <div>
+            <label for="formEndDate" class="block text-xs font-semibold text-zinc-300 mb-1.5">Дата окончания *</label>
+            <input id="formEndDate" type="date" required class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500" />
           </div>
         </div>
 
-        <div class="field">
-          <label for="giftImage">Ссылка на картинку (необязательно)</label>
-          <input id="giftImage" type="url" placeholder="https://.../photo.jpg (если пусто — будет фон с эмодзи)" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="formTime" class="block text-xs font-semibold text-zinc-300 mb-1.5">Время старта (МСК / UTC+3)</label>
+            <input id="formTime" type="text" placeholder="Например: 18:00 МСК · BO3" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+          </div>
+          <div>
+            <label for="formTariff" class="block text-xs font-semibold text-zinc-300 mb-1.5">Предварительный тариф</label>
+            <select id="formTariff" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-red-500">
+              <option value="none">Не задан</option>
+              <option value="bo1">BO1 — 300 ₽</option>
+              <option value="bo3_easy">BO3 лёгкий — 1 000 ₽</option>
+              <option value="bo3_hard">BO3 тяжёлый — 1 500 ₽</option>
+            </select>
+          </div>
         </div>
 
-        <div class="field">
-          <label for="giftDesc">Комментарий / цвет / размер</label>
-          <textarea id="giftDesc" rows="2" maxlength="180" placeholder="Например: цвет чёрный или графитовый, объём на 3 чашки"></textarea>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" data-close-modal="addModal" class="btn btn-ghost">Отмена</button>
-          <button type="submit" id="addSubmitBtn" class="btn btn-primary">Сохранить в список</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: Export JSON -->
-  <div id="exportModal" class="modal-backdrop hidden">
-    <div class="modal-card wide">
-      <div class="modal-head">
         <div>
-          <h3 class="modal-title">Код твоего списка подарков</h3>
-          <p class="modal-sub">Скопируй и замени массив <code>DEFAULT_ITEMS</code> внутри файла перед публикацией.</p>
+          <label for="formLink" class="block text-xs font-semibold text-zinc-300 mb-1.5">Ссылка на турнир / Liquipedia / HLTV / лобби</label>
+          <input id="formLink" type="url" placeholder="https://liquipedia.net/..." class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
         </div>
-        <button type="button" data-close-modal="exportModal" class="icon-btn" aria-label="Закрыть">
-          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
+
+        <div>
+          <label for="formManagerNote" class="block text-xs font-semibold text-red-300 mb-1.5">Заметка менеджера</label>
+          <input id="formManagerNote" type="text" placeholder="Приоритетный матч, нужен официальный стрим с задержкой 2 мин" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+        </div>
+
+        <div>
+          <label for="formCasterNote" class="block text-xs font-semibold text-zinc-300 mb-1.5">Заметка кастера (отдельное поле)</label>
+          <input id="formCasterNote" type="text" placeholder="Оставляется кастером: доступность, уточнения по слоту" class="w-full bg-surface-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-zinc-800">
+          <button id="cancelFormBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-300 hover:bg-zinc-800 transition-colors">
+            Отмена
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold transition-colors">
+            Сохранить
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tariff Policy / Memo Modal for Manager & CEO -->
+  <div id="tariffGuideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-surface-900 border border-red-500/40 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between bg-red-600/10">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-red-400"></i>
+          <h3 class="text-base sm:text-lg font-bold text-white">Регламент тарификации · Eclipse Enforces</h3>
+        </div>
+        <button id="closeTariffGuideBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
+      <div class="p-5 space-y-4 text-sm">
+        <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+          Памятка для <strong class="text-white">Менеджера и CEO Eclipse Enforces</strong>. Описывает прозрачные правила расчёта оплаты за проведённые трансляции основного и академического составов.
+        </p>
 
-      <textarea id="exportTextarea" class="code-area" readonly rows="10"></textarea>
+        <div class="space-y-2.5">
+          <div class="bg-surface-950 border border-zinc-800 rounded-xl p-3.5 flex items-start justify-between gap-3">
+            <div>
+              <div class="font-bold text-white">BO1 (одна карта)</div>
+              <p class="text-xs text-zinc-400 mt-0.5">Стандартная оплата за одиночную карту (квалификации, швейцарская система BO1, шоу-матчи).</p>
+            </div>
+            <span class="shrink-0 font-extrabold text-emerald-400 text-base">300 ₽</span>
+          </div>
 
-      <div class="modal-footer spread">
-        <span style="font-size: 0.76rem; color: #64748b;">Так изменения увидят все друзья после загрузки файла.</span>
-        <button id="copyExportBtn" type="button" class="btn btn-primary">Скопировать</button>
+          <div class="bg-surface-950 border border-zinc-700 rounded-xl p-3.5 flex items-start justify-between gap-3">
+            <div>
+              <div class="font-bold text-zinc-100">BO3 — Лёгкий каст</div>
+              <p class="text-xs text-zinc-400 mt-0.5">Стандартная серия до 2 побед без аномальных задержек расписания и без тяжёлых затяжных карт.</p>
+            </div>
+            <span class="shrink-0 font-extrabold text-white text-base">1 000 ₽</span>
+          </div>
+
+          <div class="bg-surface-950 border border-red-500/40 rounded-xl p-3.5 flex items-start justify-between gap-3">
+            <div>
+              <div class="font-bold text-red-300">BO3 — Тяжёлый каст</div>
+              <p class="text-xs text-zinc-300 mt-1 leading-relaxed">
+                Применяется при выполнении хотя бы одного из двух условий:
+              </p>
+              <ul class="text-xs text-zinc-400 mt-1 space-y-1 list-disc list-inside">
+                <li><strong class="text-zinc-200">Плохое расписание</strong> — задержки/переносы, из-за которых время ожидания растягивается на весь день.</li>
+                <li><strong class="text-zinc-200">Близкие напряжённые игры</strong> — овертаймы, плотный счёт и высокая нагрузка на эфир, <strong class="text-zinc-200">даже если было сыграно 2 карты</strong>.</li>
+              </ul>
+            </div>
+            <span class="shrink-0 font-extrabold text-red-400 text-base">1 500 ₽</span>
+          </div>
+        </div>
+
+        <div class="bg-surface-950/70 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-400">
+          Для каждой игры с тарифом «BO3 тяжёлый» в карточке матча указывается короткая <strong class="text-zinc-200">пометка по тарифу</strong> — она автоматически попадает в ежемесячный отчёт для Менеджера и CEO.
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800">
+          <button id="copyTariffPolicyBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-colors">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Скопировать памятку для CEO / Менеджера</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: Owner PIN -->
-  <div id="ownerPinModal" class="modal-backdrop hidden">
-    <div class="modal-card narrow">
-      <div class="modal-head">
-        <h3 class="modal-title">Вход в режим редактора</h3>
-        <button type="button" data-close-modal="ownerPinModal" class="icon-btn" aria-label="Закрыть">
-          <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
+  <!-- JSON Import / Export & Reset Modal -->
+  <div id="dataModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-surface-900 border border-zinc-700/90 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-bold text-white">Данные стенда (JSON)</h3>
+        <button id="closeDataModalBtn" type="button" aria-label="Закрыть" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p style="margin: 0; font-size: 0.86rem; color: #475569;">Введи свой пароль владельца (<code>OWNER_PIN</code>), чтобы редактировать карточки прямо на сайте.</p>
-      <form id="ownerPinForm" class="form-stack">
-        <div class="field">
-          <label for="ownerPinInput">Пароль владельца</label>
-          <input id="ownerPinInput" type="text" placeholder="Введи код" />
-          <p id="ownerPinError" class="error-text hidden">Неверный пароль. Попробуй ещё раз.</p>
+      <div class="p-5 space-y-4">
+        <p class="text-xs sm:text-sm text-zinc-400">
+          Все изменения сохраняются локально в браузере. Вы можете выгрузить расписание в JSON, чтобы передать менеджеру, или загрузить обновленный файл.
+        </p>
+        <textarea id="jsonTextarea" rows="7" class="w-full bg-surface-950 border border-zinc-700 rounded-xl p-3 text-xs font-mono text-zinc-300 focus:outline-none focus:border-red-500 custom-scroll"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="resetDemoBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition-colors">
+            Сбросить демо-данные
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="copyJsonBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-zinc-700 transition-colors">
+              Копировать JSON
+            </button>
+            <button id="importJsonBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white transition-colors">
+              Загрузить JSON
+            </button>
+          </div>
         </div>
-        <div class="modal-footer">
-          <button type="button" data-close-modal="ownerPinModal" class="btn btn-ghost">Отмена</button>
-          <button type="submit" class="btn btn-primary">Войти</button>
-        </div>
-      </form>
+      </div>
     </div>
   </div>
 
   <!-- Toast Container -->
-  <div id="toastContainer" class="toast-container"></div>
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
-    // =========================================================================
-    // 1. НАСТРОЙКИ ВИШЛИСТА — РЕДАКТИРУЙ ЗДЕСЬ ПЕРЕД ВЫКЛАДЫВАНИЕМ
-    // =========================================================================
-    const CONFIG = {
-      ownerTitle: "Мой Вишлист",
-      heroHeading: "Выбирай, бронируй, не дари дубликаты",
-      heroSubtitle: "Всё честно поделено на три уровня боли для кошелька. Нажми «Забронировать» на любом подарке, чтобы остальные видели, что он уже занят.",
-      // Вставь сюда URL своей бесплатной Firebase Realtime Database (без слэша на конце),
-      // например: "https://my-wishlist-12345-default-rtdb.europe-west1.firebasedatabase.app"
-      FIREBASE_DB_URL: "https://wishlist-videcode-default-rtdb.europe-west1.firebasedatabase.app/",
-      // Пароль для редактирования карточек прямо на опубликованном сайте.
-      // Если пусто ("") — режим редактора включён сразу (удобно для настройки).
-      // Перед отправкой друзьям задай код, например: "2026", чтобы друзья не могли менять твои подарки!
-      OWNER_PIN: "9173"
-    };
+    (function () {
+      const STORAGE_KEY = 'eclipse_enforces_calendar_v2';
 
-    const TIERS = [
-      {
-        id: "acceptable",
-        title: "Приемлемо",
-        emoji: "🟢",
-        subtitle: "Приятные и нужные штуки — без удара по бюджету",
-        badgeClass: "badge-acceptable",
-        headerClass: "acceptable",
-        gradClass: "grad-acceptable"
-      },
-      {
-        id: "expensive",
-        title: "Дорого",
-        emoji: "🟡",
-        subtitle: "Серьёзные подарки — идеально, если хотите скинуться компанией",
-        badgeClass: "badge-expensive",
-        headerClass: "expensive",
-        gradClass: "grad-expensive"
-      },
-      {
-        id: "dont-touch",
-        title: "Пипец дорого — не трогать",
-        emoji: "🔥",
-        subtitle: "Секция для мечтаний (и на случай, если кто-то из вас стал миллионером)",
-        badgeClass: "badge-dont-touch",
-        headerClass: "dont-touch",
-        gradClass: "grad-dont-touch"
+      const MONTHS_RU = [
+        'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+        'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+      ];
+
+      const MONTHS_GEN_RU = [
+        'янв', 'фев', 'мар', 'апр', 'май', 'июн',
+        'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'
+      ];
+
+      // Custom inline SVG team emblems for Main & Academy rosters
+      const TEAM_ICONS = {
+        main: '<svg viewBox="0 0 16 16" class="w-3.5 h-3.5 shrink-0 inline-block" fill="none" aria-hidden="true"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#ef4444"/><path d="M9.6 4.6A3.4 3.4 0 1 0 11 10A2.7 2.7 0 1 1 9.6 4.6Z" fill="#070709"/></svg>',
+        academy: '<svg viewBox="0 0 16 16" class="w-3.5 h-3.5 shrink-0 inline-block" fill="none" aria-hidden="true"><path d="M8 1.5L13.5 4.2V8.3C13.5 11.4 11.1 13.7 8 14.7C4.9 13.7 2.5 11.4 2.5 8.3V4.2L8 1.5Z" fill="#e4e4e7"/><path d="M8 4.4L9.2 7L11.8 7.3L9.8 9.1L10.3 11.6L8 10.3L5.7 11.6L6.2 9.1L4.2 7.3L6.8 7L8 4.4Z" fill="#dc2626"/></svg>'
+      };
+
+      const TARIFFS = {
+        none: { label: 'Без тарифа', shortLabel: '—', price: 0, badgeCls: 'bg-zinc-800 text-zinc-400 border-zinc-700' },
+        bo1: { label: 'BO1 (300 ₽)', shortLabel: 'BO1 · 300₽', price: 300, badgeCls: 'bg-zinc-800 text-zinc-100 border-zinc-600' },
+        bo3_easy: { label: 'BO3 лёгкий (1 000 ₽)', shortLabel: 'BO3 · 1000₽', price: 1000, badgeCls: 'bg-zinc-800/95 text-white border-zinc-500/70' },
+        bo3_hard: { label: 'BO3 тяжёлый (1 500 ₽)', shortLabel: 'BO3+ · 1500₽', price: 1500, badgeCls: 'bg-red-600/20 text-red-200 border-red-500/45' }
+      };
+
+      const GAME_TYPES = {
+        confirmed: {
+          label: 'Точная дата',
+          shortTag: '📌',
+          badgeCls: 'bg-zinc-800/90 text-zinc-200 border-zinc-700',
+          dashed: false,
+          hint: 'Дата и время матча подтверждены организаторами.'
+        },
+        tentative: {
+          label: 'Примерные даты',
+          shortTag: '~',
+          badgeCls: 'bg-zinc-800/80 text-zinc-300 border-zinc-600',
+          dashed: true,
+          hint: 'Ориентировочное окно турнира — точные слоты уточняются.'
+        },
+        conditional: {
+          label: 'При победе',
+          shortTag: '🏆',
+          badgeCls: 'bg-red-600/15 text-red-300 border-red-500/35',
+          dashed: true,
+          hint: 'Следующая игра по сетке состоится только в случае победы состава.'
+        },
+        swiss: {
+          label: 'Швейцарка',
+          shortTag: '🔀',
+          badgeCls: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+          dashed: true,
+          hint: 'Швейцарская система: соперник и время могут назначаться день в день.'
+        },
+        day_of: {
+          label: 'День в день',
+          shortTag: '⚡',
+          badgeCls: 'bg-orange-500/15 text-orange-300 border-orange-500/35',
+          dashed: true,
+          hint: 'Организаторы выдают расписание в день матча (TBA).'
+        }
+      };
+
+      const DEFAULT_EVENTS = [
+        {
+          id: 'ev-0a',
+          title: 'BLAST Rising EU Qualifier',
+          roster: 'main',
+          gameType: 'confirmed',
+          startDate: '2026-11-05',
+          endDate: '2026-11-06',
+          time: '18:00 МСК · BO3',
+          link: 'https://www.hltv.org/events',
+          managerNote: 'Квалификация, основной канал организации',
+          status: 'can',
+          casterNote: 'Откастил оба игровых дня',
+          tariff: 'bo3_easy',
+          gamesCount: 2,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-0b',
+          title: 'ESEA Academy Autumn Cup',
+          roster: 'academy',
+          gameType: 'swiss',
+          startDate: '2026-11-11',
+          endDate: '2026-11-12',
+          time: '17:00 МСК · BO1',
+          link: 'https://www.faceit.com/',
+          managerNote: 'Обкатка нового снайпера академии',
+          status: 'can',
+          casterNote: 'Подтверждено, 2 BO1 подряд',
+          tariff: 'bo1',
+          gamesCount: 2,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-0c',
+          title: 'PGL Regional Closed Qual',
+          roster: 'main',
+          gameType: 'confirmed',
+          startDate: '2026-11-12',
+          endDate: '2026-11-13',
+          time: '19:00 МСК · BO3',
+          link: 'https://liquipedia.net/',
+          managerNote: 'Высокий приоритет, нужна замена если занят',
+          status: 'cannot',
+          casterNote: 'Пересечение с академией 12-го числа',
+          tariff: 'none',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-1',
+          title: 'CCT Season 3 Europe Series #14',
+          roster: 'main',
+          gameType: 'swiss',
+          startDate: '2026-11-24',
+          endDate: '2026-11-26',
+          time: '17:00 МСК · BO3',
+          link: 'https://www.hltv.org/events',
+          managerNote: 'Швейцарка, слоты выдают вечером накануне',
+          status: 'can',
+          casterNote: 'Откастил все матчи группы',
+          tariff: 'bo3_hard',
+          gamesCount: 1,
+          tariffReason: 'Плохое расписание — ожидание растянулось на весь день'
+        },
+        {
+          id: 'ev-2',
+          title: 'WePlay Academy League S9',
+          roster: 'academy',
+          gameType: 'swiss',
+          startDate: '2026-11-26',
+          endDate: '2026-11-28',
+          time: '19:30 МСК · BO1/BO3',
+          link: 'https://liquipedia.net/',
+          managerNote: 'Важно подсветить новичков академии',
+          status: 'cannot',
+          casterNote: '26-го пересечение с основой, 27–28 уезжаю',
+          tariff: 'none',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-3',
+          title: 'ESL Challenger League S51',
+          roster: 'main',
+          gameType: 'confirmed',
+          startDate: '2026-11-29',
+          endDate: '2026-11-30',
+          time: '20:00 МСК · BO3',
+          link: 'https://www.faceit.com/',
+          managerNote: 'Плей-офф, приоритетный эфир на главном канале',
+          status: 'can',
+          casterNote: 'Откастил оба дня плей-офф',
+          tariff: 'bo3_easy',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-4',
+          title: 'European Pro League Division 2',
+          roster: 'academy',
+          gameType: 'day_of',
+          startDate: '2026-11-29',
+          endDate: '2026-11-29',
+          time: '15:00 МСК · BO1',
+          link: 'https://liquipedia.net/',
+          managerNote: 'Дневной слот, можно развести с основой',
+          status: 'can',
+          casterNote: 'Днем успел спокойно до вечернего матча',
+          tariff: 'bo1',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-5',
+          title: 'RES Regional Series EU #6',
+          roster: 'main',
+          gameType: 'confirmed',
+          startDate: '2026-11-18',
+          endDate: '2026-11-19',
+          time: '18:00 МСК · BO3',
+          link: 'https://www.hltv.org/events',
+          managerNote: 'Открытая квалификация + закрытый этап',
+          status: 'can',
+          casterNote: 'Откастил, всё ок',
+          tariff: 'bo3_easy',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-6',
+          title: 'ESEA Main Season 56 Playoffs',
+          roster: 'academy',
+          gameType: 'confirmed',
+          startDate: '2026-12-02',
+          endDate: '2026-12-02',
+          time: '19:00 МСК · BO3',
+          link: 'https://www.faceit.com/',
+          managerNote: 'Борьба за выход в Advanced, нужен стрим с GOTV',
+          status: 'can',
+          casterNote: 'Откастил, 2:0 но обе карты на допах (16:14, 19:17)',
+          tariff: 'bo3_hard',
+          gamesCount: 1,
+          tariffReason: 'Близкие напряжённые игры (2 карты на овертаймах)'
+        },
+        {
+          id: 'ev-7',
+          title: 'Thunderpick World Champ — 1/4 финала',
+          roster: 'main',
+          gameType: 'conditional',
+          startDate: '2026-12-07',
+          endDate: '2026-12-07',
+          time: '19:30 МСК · BO3',
+          link: 'https://www.hltv.org/events',
+          managerNote: 'Матч состоится только при победе 4 декабря',
+          status: 'pending',
+          casterNote: '',
+          tariff: 'bo3_easy',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-dec-2',
+          title: 'CCT Europe Series #15 — Раунд 1',
+          roster: 'main',
+          gameType: 'swiss',
+          startDate: '2026-12-03',
+          endDate: '2026-12-04',
+          time: '16:00 МСК · BO3',
+          link: 'https://www.hltv.org/events',
+          managerNote: 'Швейцарская система: точный слот 4-го числа дадут после 1-го раунда',
+          status: 'can',
+          casterNote: 'Свободен оба дня, жду сетку от админов',
+          tariff: 'bo3_easy',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-dec-3',
+          title: 'WePlay Academy Open Qual',
+          roster: 'academy',
+          gameType: 'day_of',
+          startDate: '2026-12-04',
+          endDate: '2026-12-04',
+          time: 'TBA · BO1',
+          link: 'https://liquipedia.net/',
+          managerNote: 'Орги дают матчи день в день, ориентир 14:00–15:00 МСК',
+          status: 'can',
+          casterNote: 'Если дадут до 16:00 — успею до основы',
+          tariff: 'bo1',
+          gamesCount: 2,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-dec-5',
+          title: 'European Pro League Winter Cup',
+          roster: 'academy',
+          gameType: 'tentative',
+          startDate: '2026-12-10',
+          endDate: '2026-12-12',
+          time: 'Примерно 17:00 МСК',
+          link: 'https://liquipedia.net/',
+          managerNote: 'Примерные даты от организаторов, точное расписание будет 8-го',
+          status: 'cannot',
+          casterNote: '11–12 числа буду в отъезде, нужна замена',
+          tariff: 'none',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-dec-6',
+          title: 'ESL Challenger League S51 — Полуфинал',
+          roster: 'main',
+          gameType: 'confirmed',
+          startDate: '2026-12-15',
+          endDate: '2026-12-15',
+          time: '20:00 МСК · BO3',
+          link: 'https://www.faceit.com/',
+          managerNote: 'Приоритетный эфир на главном канале',
+          status: 'can',
+          casterNote: 'Забронировал вечер',
+          tariff: 'bo3_easy',
+          gamesCount: 1,
+          tariffReason: ''
+        },
+        {
+          id: 'ev-dec-7',
+          title: 'ESL Challenger League S51 — Финал',
+          roster: 'main',
+          gameType: 'conditional',
+          startDate: '2026-12-17',
+          endDate: '2026-12-17',
+          time: '19:00 МСК · BO3',
+          link: 'https://www.faceit.com/',
+          managerNote: 'Только в случае победы в полуфинале 15 декабря',
+          status: 'pending',
+          casterNote: '',
+          tariff: 'bo3_hard',
+          gamesCount: 1,
+          tariffReason: 'Потенциально затяжной финал'
+        }
+      ];
+
+      const TODAY_STR = '2026-12-03';
+
+      let state = {
+        role: 'caster', // 'manager' | 'caster'
+        view: 'calendar', // 'calendar' | 'list'
+        year: 2026,
+        month: 11, // 0-indexed -> 11 = December 2026
+        rosterFilter: 'all',
+        statusFilter: 'all',
+        typeFilter: 'all',
+        showFinance: true,
+        events: [],
+        selectedEventId: null
+      };
+
+      function normalizeEvent(ev) {
+        return {
+          id: ev.id || ('ev-' + Date.now() + Math.random()),
+          title: ev.title || 'Без названия',
+          roster: ev.roster === 'academy' ? 'academy' : 'main',
+          gameType: GAME_TYPES[ev.gameType] ? ev.gameType : 'confirmed',
+          startDate: ev.startDate || TODAY_STR,
+          endDate: ev.endDate || ev.startDate || TODAY_STR,
+          time: ev.time || '',
+          link: ev.link || '',
+          managerNote: ev.managerNote || '',
+          casterNote: ev.casterNote || '',
+          status: ['can', 'cannot', 'pending'].includes(ev.status) ? ev.status : 'pending',
+          tariff: TARIFFS[ev.tariff] ? ev.tariff : 'none',
+          gamesCount: Math.max(1, parseInt(ev.gamesCount, 10) || 1),
+          tariffReason: ev.tariffReason || ''
+        };
       }
-    ];
 
-    const DEFAULT_ITEMS = [
-      {
-        "id": "item-1795954981885",
-        "tier": "expensive",
-        "title": "Сумка для ноутбука",
-        "price": "3200",
-        "emoji": "🎁",
-        "url": "https://market.yandex.ru/cc/BgJ46L",
-        "image": "https://avatars.mds.yandex.net/get-mpic/4262452/2a0000018baf59af033b925c5be8190d5964/optimize",
-        "description": ""
-      },
-      {
-        "id": "item-1795954937320",
-        "tier": "expensive",
-        "title": "Электрическая отвертка Xiaomi",
-        "price": "3000",
-        "emoji": "🎁",
-        "url": "https://market.yandex.ru/cc/BgJ3KU",
-        "image": "https://avatars.mds.yandex.net/get-mpic/22050360/picf1678889f0b6ef442251324b9d1ef6e8/optimize",
-        "description": ""
-      },
-      {
-        "id": "item-1795954859135",
-        "tier": "expensive",
-        "title": "Миска для лапши с котиком",
-        "price": "1300",
-        "emoji": "🎁",
-        "url": "https://market.yandex.ru/cc/BgJZei",
-        "image": "https://avatars.mds.yandex.net/get-mpic/15060735/2a00000197a8d7b28108d6ebfa189f96bcc9/optimize",
-        "description": ""
-      },
-      {
-        "id": "item-1795954780942",
-        "tier": "expensive",
-        "title": "Антистресс-кликер",
-        "price": "1700",
-        "emoji": "🎁",
-        "url": "https://market.yandex.ru/cc/BgJ24n",
-        "image": "https://avatars.mds.yandex.net/get-mpic/17759967/2a0000019df248648a5ed40d13c3238fd580/optimize",
-        "description": ""
-      },
-      {
-        "id": "item-1795954711833",
-        "tier": "acceptable",
-        "title": "Игрушка антистресс Слайдер-Карта",
-        "price": "560",
-        "emoji": "🎁",
-        "url": "https://market.yandex.ru/cc/BgHmTP",
-        "image": "https://avatars.mds.yandex.net/get-mpic/19823040/2a0000019d96955938d9ae407791023b5057/optimize",
-        "description": ""
-      }
-    ];
-
-    // Inline SVG icons (zero external dependencies)
-    const ICONS = {
-      lock: '<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>',
-      unlock: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>',
-      check: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
-      bookmark: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"></path><path d="m9 10 2 2 4-4"></path></svg>',
-      external: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>',
-      edit: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>',
-      trash: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>'
-    };
-
-    // =========================================================================
-    // 2. СОСТОЯНИЕ И ХРАНИЛИЩЕ
-    // =========================================================================
-    const STORAGE_ITEMS_KEY = "wishlist_custom_items_v2";
-    const STORAGE_BOOKINGS_KEY = "wishlist_bookings_v1";
-
-    let state = {
-      items: [],
-      bookings: {},
-      activeTier: "all",
-      searchQuery: "",
-      onlyAvailable: false,
-      surpriseMode: false,
-      ownerMode: true
-    };
-
-    function safeStorageGet(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
-    }
-
-    function safeStorageSet(key, value) {
-      try {
-        localStorage.setItem(key, JSON.stringify(value));
-      } catch (e) {}
-    }
-
-    function getFirebaseBase() {
-      const url = (CONFIG.FIREBASE_DB_URL || "").trim().replace(/\/+$/, "");
-      return url.startsWith("https://") ? url : "";
-    }
-
-    async function loadRemoteBookings() {
-      const base = getFirebaseBase();
-      if (!base) {
-        updateSyncBadge("local");
-        return;
-      }
-      try {
-        const [bookingsRes, itemsRes] = await Promise.all([
-          fetch(`${base}/bookings.json`, { cache: "no-store" }),
-          fetch(`${base}/items.json`, { cache: "no-store" })
-        ]);
-        if (!bookingsRes.ok) throw new Error("HTTP " + bookingsRes.status);
-        const bookingsData = await bookingsRes.json();
-        state.bookings = bookingsData && typeof bookingsData === "object" ? bookingsData : {};
-        if (itemsRes.ok) {
-          const itemsData = await itemsRes.json();
-          if (Array.isArray(itemsData) && itemsData.length > 0) {
-            state.items = itemsData;
-            safeStorageSet(STORAGE_ITEMS_KEY, state.items);
+      function loadEvents() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              state.events = parsed.map(normalizeEvent);
+              return;
+            }
           }
-        }
-        updateSyncBadge("online");
-        render();
-      } catch (err) {
-        updateSyncBadge("error");
+        } catch (e) {}
+        state.events = JSON.parse(JSON.stringify(DEFAULT_EVENTS)).map(normalizeEvent);
       }
-    }
 
-    async function saveItems(itemsList) {
-      state.items = itemsList;
-      safeStorageSet(STORAGE_ITEMS_KEY, state.items);
-      const base = getFirebaseBase();
-      if (base) {
+      function saveEvents() {
         try {
-          const res = await fetch(`${base}/items.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(state.items)
-          });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          updateSyncBadge("online");
-        } catch (err) {
-          showToast("Не удалось сохранить список в облако, сохранено локально", "error");
-          updateSyncBadge("error");
-        }
-      }
-    }
-
-    async function saveBooking(itemId, bookingObj) {
-      state.bookings[itemId] = bookingObj;
-      safeStorageSet(STORAGE_BOOKINGS_KEY, state.bookings);
-      const base = getFirebaseBase();
-      if (base) {
-        try {
-          const res = await fetch(`${base}/bookings/${encodeURIComponent(itemId)}.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(bookingObj)
-          });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          updateSyncBadge("online");
-        } catch (err) {
-          showToast("Не удалось сохранить в облако, сохранено локально", "error");
-          updateSyncBadge("error");
-        }
-      }
-    }
-
-    async function removeBooking(itemId) {
-      delete state.bookings[itemId];
-      safeStorageSet(STORAGE_BOOKINGS_KEY, state.bookings);
-      const base = getFirebaseBase();
-      if (base) {
-        try {
-          const res = await fetch(`${base}/bookings/${encodeURIComponent(itemId)}.json`, {
-            method: "DELETE"
-          });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          updateSyncBadge("online");
-        } catch (err) {
-          showToast("Ошибка синхронизации при отмене брони", "error");
-          updateSyncBadge("error");
-        }
-      }
-    }
-
-    function updateSyncBadge(status) {
-      const dot = document.getElementById("syncDot");
-      const label = document.getElementById("syncLabel");
-      if (!dot || !label) return;
-      dot.className = "sync-dot" + (status === "online" ? " online" : status === "error" ? " error" : "");
-      if (status === "online") {
-        label.textContent = "Общая база подключена (онлайн)";
-      } else if (status === "error") {
-        label.textContent = "Нет связи с базой (локальный кэш)";
-      } else {
-        label.textContent = "Локальный режим · подключи Firebase для друзей";
-      }
-    }
-
-    // =========================================================================
-    // 3. ЛЁГКОЕ ВСТРОЕННОЕ КОНФЕТТИ (БЕЗ CDN)
-    // =========================================================================
-    let confettiRaf = null;
-    function fireConfetti() {
-      const canvas = document.getElementById("confettiCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      if (confettiRaf) cancelAnimationFrame(confettiRaf);
-
-      const colors = ["#4f46e5", "#10b981", "#f59e0b", "#e11d48", "#8b5cf6", "#06b6d4"];
-      const particles = Array.from({ length: 65 }, () => ({
-        x: canvas.width * 0.5 + (Math.random() - 0.5) * 140,
-        y: canvas.height * 0.62,
-        vx: (Math.random() - 0.5) * 11,
-        vy: -Math.random() * 11 - 5,
-        size: Math.random() * 6 + 4,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.25,
-        life: 1
-      }));
-
-      function tick() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        let alive = false;
-        for (const p of particles) {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.32;
-          p.rot += p.vrot;
-          p.life -= 0.015;
-          if (p.life > 0) {
-            alive = true;
-            ctx.save();
-            ctx.globalAlpha = Math.max(0, p.life);
-            ctx.translate(p.x, p.y);
-            ctx.rotate(p.rot);
-            ctx.fillStyle = p.color;
-            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-            ctx.restore();
-          }
-        }
-        if (alive) {
-          confettiRaf = requestAnimationFrame(tick);
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          confettiRaf = null;
-        }
-      }
-      confettiRaf = requestAnimationFrame(tick);
-    }
-
-    // =========================================================================
-    // 4. РЕНДЕРИНГ ИНТЕРФЕЙСА
-    // =========================================================================
-    function formatPrice(val) {
-      const raw = String(val || "").trim();
-      if (/^\d+$/.test(raw)) {
-        return Number(raw).toLocaleString("ru-RU") + " ₽";
-      }
-      return raw;
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function updateStats() {
-      const total = state.items.length;
-      const booked = state.items.filter(item => Boolean(state.bookings[item.id])).length;
-      document.getElementById("statTotal").textContent = total;
-      document.getElementById("statAvailable").textContent = total - booked;
-      document.getElementById("statBooked").textContent = booked;
-    }
-
-    function updateTierTabs() {
-      document.querySelectorAll(".tier-tab").forEach(btn => {
-        const tier = btn.getAttribute("data-tier");
-        btn.classList.toggle("active", tier === state.activeTier);
-      });
-    }
-
-    function renderCard(item, tierMeta) {
-      const booking = state.bookings[item.id];
-      const isBooked = Boolean(booking);
-      const isDontTouch = item.tier === "dont-touch";
-
-      let bookingInfoHtml = "";
-      if (isBooked) {
-        const displayWho = state.surpriseMode
-          ? "Забронировано (имя скрыто)"
-          : booking.anonymous
-            ? "Забронировано тайным другом"
-            : `Забронировал(а): ${escapeHtml(booking.name)}`;
-        const noteHtml = !state.surpriseMode && booking.note
-          ? `<p class="booking-note">«${escapeHtml(booking.note)}»</p>`
-          : "";
-        bookingInfoHtml = `
-          <div class="booking-box">
-            <div class="booking-who">${ICONS.check}<span>${displayWho}</span></div>
-            ${noteHtml}
-          </div>
-        `;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.events));
+        } catch (e) {}
       }
 
-      const mediaHtml = item.image
-        ? `<div class="card-media has-img"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" referrerpolicy="no-referrer" loading="lazy" /><span class="emoji-art hidden">${escapeHtml(item.emoji || "🎁")}</span>`
-        : `<div class="card-media ${tierMeta.gradClass}"><span class="emoji-art">${escapeHtml(item.emoji || "🎁")}</span>`;
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
 
-      const statusBadge = isBooked
-        ? `<span class="status-pill booked">${ICONS.lock} Занято</span>`
-        : isDontTouch
-          ? `<span class="status-pill danger">Не трогать!</span>`
-          : `<span class="status-pill free">Свободно</span>`;
+      function formatRub(amount) {
+        return Number(amount || 0).toLocaleString('ru-RU') + ' ₽';
+      }
 
-      const linkBtn = item.url
-        ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">${ICONS.external}<span>Магазин</span></a>`
-        : "";
+      function getEventPayout(ev) {
+        if (!ev || ev.status !== 'can') return 0;
+        const t = TARIFFS[ev.tariff] || TARIFFS.none;
+        const count = Math.max(1, parseInt(ev.gamesCount, 10) || 1);
+        return t.price * count;
+      }
 
-      const actionBtn = isBooked
-        ? `<button type="button" data-action="unbook" data-id="${escapeHtml(item.id)}" class="btn btn-outline-danger btn-flex">${ICONS.unlock}<span>Снять бронь</span></button>`
-        : `<button type="button" data-action="book" data-id="${escapeHtml(item.id)}" class="btn ${isDontTouch ? "btn-danger" : "btn-primary"} btn-flex">${ICONS.bookmark}<span>${isDontTouch ? "Рискнуть и забрать" : "Забронировать"}</span></button>`;
+      function formatDateShort(dateStr) {
+        if (!dateStr) return '';
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return dateStr;
+        const d = parseInt(parts[2], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        return d + ' ' + (MONTHS_GEN_RU[m] || '');
+      }
 
-      return `
-        <article class="gift-card ${isBooked ? "is-booked" : ""}">
-          ${mediaHtml}
-            ${statusBadge}
-            <span class="price-pill">${escapeHtml(formatPrice(item.price))}</span>
-          </div>
-          <div class="card-body">
-            <div>
-              <div class="card-head">
-                <h3 class="card-title">${escapeHtml(item.title)}</h3>
-                ${state.ownerMode ? `
-                  <div class="card-head-actions">
-                    <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}" class="icon-btn edit-btn" title="Редактировать подарок" aria-label="Редактировать">${ICONS.edit}</button>
-                    <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="icon-btn" title="Удалить из списка" aria-label="Удалить">${ICONS.trash}</button>
-                  </div>
-                ` : ""}
-              </div>
-              ${item.description ? `<p class="card-desc">${escapeHtml(item.description)}</p>` : ""}
-            </div>
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              ${bookingInfoHtml}
-              <div class="card-actions">
-                ${actionBtn}
-                ${linkBtn}
-              </div>
-            </div>
-          </div>
-        </article>
-      `;
-    }
+      function formatDateRange(start, end) {
+        if (!end || start === end) return formatDateShort(start);
+        return formatDateShort(start) + ' — ' + formatDateShort(end);
+      }
 
-    function render() {
-      updateStats();
-      updateTierTabs();
+      function pad2(n) {
+        return n < 10 ? '0' + n : '' + n;
+      }
 
-      const container = document.getElementById("sectionsContainer");
-      const emptyState = document.getElementById("emptyState");
-      const q = state.searchQuery.trim().toLowerCase();
+      function toDateStr(year, month, day) {
+        return year + '-' + pad2(month + 1) + '-' + pad2(day);
+      }
 
-      const filteredItems = state.items.filter(item => {
-        if (state.activeTier !== "all" && item.tier !== state.activeTier) return false;
-        if (state.onlyAvailable && state.bookings[item.id]) return false;
-        if (q) {
-          const hay = `${item.title} ${item.description} ${item.price}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+      function eventCoversDate(ev, dateStr) {
+        const end = ev.endDate && ev.endDate >= ev.startDate ? ev.endDate : ev.startDate;
+        return dateStr >= ev.startDate && dateStr <= end;
+      }
+
+      function eventInMonth(ev, year, month) {
+        const monthStart = toDateStr(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0).getDate();
+        const monthEnd = toDateStr(year, month, lastDay);
+        const end = ev.endDate && ev.endDate >= ev.startDate ? ev.endDate : ev.startDate;
+        return ev.startDate <= monthEnd && end >= monthStart;
+      }
+
+      function matchesFilters(ev) {
+        if (state.rosterFilter !== 'all' && ev.roster !== state.rosterFilter) return false;
+        if (state.statusFilter !== 'all' && ev.status !== state.statusFilter) return false;
+        if (state.typeFilter !== 'all' && ev.gameType !== state.typeFilter) return false;
         return true;
-      });
-
-      if (filteredItems.length === 0) {
-        container.innerHTML = "";
-        emptyState.classList.remove("hidden");
-        return;
       }
 
-      emptyState.classList.add("hidden");
-
-      container.innerHTML = TIERS.map(tier => {
-        const tierItems = filteredItems.filter(i => i.tier === tier.id);
-        if (tierItems.length === 0) return "";
-        const availableCount = tierItems.filter(i => !state.bookings[i.id]).length;
-        const cardsHtml = tierItems.map(item => renderCard(item, tier)).join("");
-
-        return `
-          <section class="tier-section">
-            <div class="tier-header ${tier.headerClass}">
-              <div>
-                <h2 class="tier-title"><span>${tier.emoji}</span><span>${tier.title}</span></h2>
-                <p class="tier-subtitle">${tier.subtitle}</p>
-              </div>
-              <span class="tier-count-badge ${tier.badgeClass}">Свободно: ${availableCount} из ${tierItems.length}</span>
-            </div>
-            <div class="cards-grid">${cardsHtml}</div>
-          </section>
-        `;
-      }).join("");
-
-      container.querySelectorAll(".card-media img").forEach(img => {
-        img.addEventListener("error", () => {
-          img.classList.add("hidden");
-          const fallback = img.nextElementSibling;
-          if (fallback) fallback.classList.remove("hidden");
-        });
-      });
-    }
-
-    // =========================================================================
-    // 5. МОДАЛКИ, УВЕДОМЛЕНИЯ И ИНИЦИАЛИЗАЦИЯ
-    // =========================================================================
-    function openModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove("hidden");
-    }
-
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add("hidden");
-    }
-
-    function showToast(message, type = "success") {
-      const wrap = document.getElementById("toastContainer");
-      const toast = document.createElement("div");
-      toast.className = "toast" + (type === "error" ? " error" : "");
-      toast.textContent = message;
-      wrap.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = "0";
-        toast.style.transition = "opacity 0.25s ease";
-        setTimeout(() => toast.remove(), 250);
-      }, 3000);
-    }
-
-    function openBookModal(itemId) {
-      const item = state.items.find(i => i.id === itemId);
-      if (!item) return;
-      const tier = TIERS.find(t => t.id === item.tier) || TIERS[0];
-
-      document.getElementById("bookModalTitle").textContent = item.title;
-      const badge = document.getElementById("bookModalBadge");
-      badge.textContent = `${tier.emoji} ${tier.title} · ${formatPrice(item.price)}`;
-      badge.className = `modal-badge ${tier.badgeClass}`;
-
-      document.getElementById("bookDangerWarning").classList.toggle("hidden", item.tier !== "dont-touch");
-      document.getElementById("bookForm").reset();
-      document.getElementById("bookItemId").value = item.id;
-      openModal("bookModal");
-      setTimeout(() => document.getElementById("bookerName").focus(), 40);
-    }
-
-    function openUnbookModal(itemId) {
-      const item = state.items.find(i => i.id === itemId);
-      const booking = state.bookings[itemId];
-      if (!item || !booking) return;
-
-      document.getElementById("unbookItemId").value = itemId;
-      document.getElementById("unbookDesc").textContent = `Подарок «${item.title}» снова станет свободным для других друзей.`;
-      document.getElementById("unbookPinInput").value = "";
-      document.getElementById("unbookPinError").classList.add("hidden");
-      document.getElementById("unbookPinWrap").classList.toggle("hidden", !booking.pin);
-      openModal("unbookModal");
-    }
-
-    function updateOwnerUI() {
-      const btn = document.getElementById("toggleOwnerBtn");
-      const label = document.getElementById("ownerBtnLabel");
-      const addBtn = document.getElementById("openAddModalBtn");
-      const exportBtn = document.getElementById("openExportModalBtn");
-      if (btn && label) {
-        btn.className = state.ownerMode ? "btn btn-surprise-active" : "btn btn-outline";
-        label.textContent = state.ownerMode ? "Редактор: вкл" : "Редактировать";
+      function getFilteredEventsForMonth() {
+        return state.events
+          .filter(function (ev) {
+            return eventInMonth(ev, state.year, state.month) && matchesFilters(ev);
+          })
+          .sort(function (a, b) {
+            return a.startDate.localeCompare(b.startDate);
+          });
       }
-      if (addBtn) addBtn.classList.toggle("hidden", !state.ownerMode);
-      if (exportBtn) exportBtn.classList.toggle("hidden", !state.ownerMode);
-    }
 
-    function openAddOrEditModal(itemId = null) {
-      const form = document.getElementById("addForm");
-      form.reset();
-      if (itemId) {
-        const item = state.items.find(i => i.id === itemId);
-        if (!item) return;
-        document.getElementById("editGiftId").value = item.id;
-        document.getElementById("addModalTitle").textContent = "Редактировать подарок";
-        document.getElementById("addSubmitBtn").textContent = "Сохранить изменения";
-        document.getElementById("giftTitle").value = item.title || "";
-        document.getElementById("giftTier").value = item.tier || "acceptable";
-        document.getElementById("giftPrice").value = item.price || "";
-        document.getElementById("giftEmoji").value = item.emoji || "🎁";
-        document.getElementById("giftUrl").value = item.url || "";
-        document.getElementById("giftImage").value = item.image || "";
-        document.getElementById("giftDesc").value = item.description || "";
-      } else {
-        document.getElementById("editGiftId").value = "";
-        document.getElementById("addModalTitle").textContent = "Добавить желание в список";
-        document.getElementById("addSubmitBtn").textContent = "Сохранить в список";
-        document.getElementById("giftEmoji").value = "🎁";
-      }
-      openModal("addModal");
-      setTimeout(() => document.getElementById("giftTitle").focus(), 40);
-    }
-
-    function openExportModal() {
-      document.getElementById("exportTextarea").value = `const DEFAULT_ITEMS = ${JSON.stringify(state.items, null, 2)};`;
-      openModal("exportModal");
-    }
-
-    function copyTextToClipboard(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text)
-          .then(() => showToast("Код скопирован в буфер обмена!"))
-          .catch(() => fallbackCopy());
-      } else {
-        fallbackCopy();
-      }
-    }
-
-    function fallbackCopy() {
-      const ta = document.getElementById("exportTextarea");
-      if (!ta) return;
-      ta.focus();
-      ta.select();
-      try {
-        document.execCommand("copy");
-        showToast("Код скопирован!");
-      } catch (e) {
-        showToast("Выдели текст и скопируй вручную (Ctrl+C)", "error");
-      }
-    }
-
-    function init() {
-      document.getElementById("ownerTitle").textContent = CONFIG.ownerTitle;
-      document.getElementById("heroHeading").textContent = CONFIG.heroHeading;
-      document.getElementById("heroSubtitle").textContent = CONFIG.heroSubtitle;
-
-      const savedItems = safeStorageGet(STORAGE_ITEMS_KEY, null);
-      state.items = Array.isArray(savedItems) && savedItems.length > 0 ? savedItems : [...DEFAULT_ITEMS];
-      state.bookings = safeStorageGet(STORAGE_BOOKINGS_KEY, {});
-      state.ownerMode = !(CONFIG.OWNER_PIN && String(CONFIG.OWNER_PIN).trim().length > 0);
-      updateOwnerUI();
-
-      document.getElementById("categoryTabs").addEventListener("click", e => {
-        const btn = e.target.closest(".tier-tab");
-        if (!btn) return;
-        state.activeTier = btn.getAttribute("data-tier");
-        render();
-      });
-
-      document.getElementById("searchInput").addEventListener("input", e => {
-        state.searchQuery = e.target.value;
-        render();
-      });
-
-      document.getElementById("onlyAvailableToggle").addEventListener("change", e => {
-        state.onlyAvailable = e.target.checked;
-        render();
-      });
-
-      document.getElementById("resetFiltersBtn").addEventListener("click", () => {
-        state.activeTier = "all";
-        state.searchQuery = "";
-        state.onlyAvailable = false;
-        document.getElementById("searchInput").value = "";
-        document.getElementById("onlyAvailableToggle").checked = false;
-        render();
-      });
-
-      document.getElementById("toggleSurpriseBtn").addEventListener("click", () => {
-        state.surpriseMode = !state.surpriseMode;
-        const btn = document.getElementById("toggleSurpriseBtn");
-        const label = document.getElementById("surpriseBtnLabel");
-        btn.className = state.surpriseMode ? "btn btn-surprise-active" : "btn btn-outline";
-        label.textContent = state.surpriseMode ? "Сюрприз включён" : "Режим сюрприза";
-        if (state.surpriseMode) showToast("Имена друзей скрыты — интрига сохранена!");
-        render();
-      });
-
-      document.getElementById("sectionsContainer").addEventListener("click", e => {
-        const btn = e.target.closest("[data-action]");
-        if (!btn) return;
-        const action = btn.getAttribute("data-action");
-        const id = btn.getAttribute("data-id");
-        if (action === "book") {
-          openBookModal(id);
-        } else if (action === "unbook") {
-          openUnbookModal(id);
-        } else if (action === "edit") {
-          openAddOrEditModal(id);
-        } else if (action === "delete") {
-          const next = state.items.filter(item => item.id !== id);
-          saveItems(next);
-          render();
-          showToast("Подарок удалён из списка");
+      function getStatusMeta(status) {
+        if (status === 'can') {
+          return {
+            label: 'Откащу',
+            fullLabel: 'Могу откастить',
+            badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+            chipBg: 'bg-emerald-500/12 hover:bg-emerald-500/20 border-emerald-500/35 text-emerald-100',
+            dotCls: 'bg-emerald-400',
+            icon: '✓'
+          };
         }
-      });
-
-      document.querySelectorAll("[data-close-modal]").forEach(btn => {
-        btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
-      });
-
-      ["bookModal", "unbookModal", "addModal", "exportModal", "ownerPinModal"].forEach(modalId => {
-        const el = document.getElementById(modalId);
-        el.addEventListener("click", e => {
-          if (e.target === el) closeModal(modalId);
-        });
-      });
-
-      document.getElementById("bookForm").addEventListener("submit", async e => {
-        e.preventDefault();
-        const itemId = document.getElementById("bookItemId").value;
-        const name = document.getElementById("bookerName").value.trim();
-        const note = document.getElementById("bookerNote").value.trim();
-        const pin = document.getElementById("bookerPin").value.trim();
-        const anonymous = document.getElementById("bookerAnonymous").checked;
-        if (!name) return;
-
-        await saveBooking(itemId, { name, note, pin, anonymous, bookedAt: new Date().toISOString() });
-        closeModal("bookModal");
-        render();
-        showToast("Ура! Подарок забронирован за тобой 🎉");
-        fireConfetti();
-      });
-
-      document.getElementById("unbookForm").addEventListener("submit", async e => {
-        e.preventDefault();
-        const itemId = document.getElementById("unbookItemId").value;
-        const booking = state.bookings[itemId];
-        if (!booking) return;
-
-        if (booking.pin) {
-          const entered = document.getElementById("unbookPinInput").value.trim();
-          if (entered !== booking.pin) {
-            document.getElementById("unbookPinError").classList.remove("hidden");
-            return;
-          }
+        if (status === 'cannot') {
+          return {
+            label: 'Не смогу',
+            fullLabel: 'Не смогу откастить',
+            badgeCls: 'bg-red-600/20 text-red-300 border-red-500/45',
+            chipBg: 'bg-red-600/15 hover:bg-red-600/25 border-red-500/40 text-red-200/90',
+            dotCls: 'bg-red-500',
+            icon: '✕'
+          };
         }
-        await removeBooking(itemId);
-        closeModal("unbookModal");
-        render();
-        showToast("Бронь снята — подарок снова свободен");
-      });
+        return {
+          label: 'Ждет ответа',
+          fullLabel: 'Ожидает ответа',
+          badgeCls: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
+          chipBg: 'bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/35 text-amber-100',
+          dotCls: 'bg-amber-400 pulse-soft',
+          icon: '?'
+        };
+      }
 
-      document.getElementById("toggleOwnerBtn").addEventListener("click", () => {
-        const pin = String(CONFIG.OWNER_PIN || "").trim();
-        if (state.ownerMode) {
-          state.ownerMode = false;
-          updateOwnerUI();
-          render();
-          showToast("Режим редактора выключен (вид глазами друзей)");
-        } else if (pin) {
-          document.getElementById("ownerPinInput").value = "";
-          document.getElementById("ownerPinError").classList.add("hidden");
-          openModal("ownerPinModal");
-          setTimeout(() => document.getElementById("ownerPinInput").focus(), 40);
+      function getRosterMeta(roster) {
+        if (roster === 'academy') {
+          return {
+            label: 'Академия',
+            fullLabel: 'Eclipse Academy',
+            badgeCls: 'bg-zinc-800 text-zinc-100 border-zinc-500/60',
+            barCls: 'border-l-zinc-200',
+            accentBg: 'bg-zinc-200',
+            iconSvg: TEAM_ICONS.academy
+          };
+        }
+        return {
+          label: 'Основной',
+          fullLabel: 'Eclipse Enforces',
+          badgeCls: 'bg-red-600/20 text-red-200 border-red-500/50',
+          barCls: 'border-l-red-500',
+          accentBg: 'bg-red-600',
+          iconSvg: TEAM_ICONS.main
+        };
+      }
+
+      function getGameTypeMeta(type) {
+        return GAME_TYPES[type] || GAME_TYPES.confirmed;
+      }
+
+      function showToast(message, type) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        const colorCls = type === 'error'
+          ? 'bg-red-950/95 border-red-500/60 text-red-100'
+          : 'bg-surface-800/95 border-red-500/45 text-zinc-100';
+        toast.className = 'pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 transition-all ' + colorCls;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(function () {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(6px)';
+          setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 220);
+        }, 2600);
+      }
+
+      function copyTextToClipboard(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(successMsg);
+          }).catch(function () {
+            fallbackCopy(text, successMsg);
+          });
         } else {
-          state.ownerMode = true;
-          updateOwnerUI();
-          render();
-          showToast("Режим редактора включён");
+          fallbackCopy(text, successMsg);
         }
-      });
+      }
 
-      document.getElementById("ownerPinForm").addEventListener("submit", e => {
-        e.preventDefault();
-        const entered = document.getElementById("ownerPinInput").value.trim();
-        if (entered !== String(CONFIG.OWNER_PIN || "").trim()) {
-          document.getElementById("ownerPinError").classList.remove("hidden");
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('Не удалось скопировать текст', 'error');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function renderRoleUI() {
+        const mgrBtn = document.getElementById('roleManagerBtn');
+        const cstBtn = document.getElementById('roleCasterBtn');
+        const addBtn = document.getElementById('addEventHeaderBtn');
+        const banner = document.getElementById('roleBanner');
+        const finBtn = document.getElementById('toggleFinanceBtn');
+        const finLabel = document.getElementById('toggleFinanceLabel');
+        const finSec = document.getElementById('financeSection');
+
+        if (state.showFinance) {
+          finSec.classList.remove('hidden');
+          finLabel.textContent = 'Финансы: вкл';
+          finBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/35 text-xs sm:text-sm font-medium transition-colors';
+        } else {
+          finSec.classList.add('hidden');
+          finLabel.textContent = 'Финансы: скрыты';
+          finBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-zinc-400 border border-zinc-700/80 text-xs sm:text-sm font-medium transition-colors';
+        }
+
+        if (state.role === 'manager') {
+          mgrBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-red-600 text-white shadow-sm shadow-red-600/30';
+          cstBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-white';
+          addBtn.classList.remove('hidden');
+          banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-red-600/10 border-red-500/30 text-red-100';
+          banner.innerHTML = '<span><strong class="text-white">Режим Менеджера:</strong> кликните на день календаря, чтобы внести турнир, классификацию дат (швейцарка, при победе, примерные) и свою заметку. Финансы и памятка по тарифам доступны для сверки с CEO.</span>';
+        } else {
+          cstBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-red-600 text-white shadow-sm shadow-red-600/30';
+          mgrBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-white';
+          addBtn.classList.add('hidden');
+          banner.className = 'mt-4 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center justify-between gap-3 flex-wrap bg-zinc-900/90 border-zinc-700/80 text-zinc-200';
+          banner.innerHTML = '<span><strong class="text-red-400">Режим Кастера:</strong> отмечайте доступность, выбирайте тариф после каста (BO1 / BO3 лёгкий / BO3 тяжёлый) и ведите отдельную заметку кастера. Суммы можно скрыть кнопкой «Финансы» перед стримом.</span>';
+        }
+      }
+
+      function renderStatsAndFinance() {
+        const monthEvents = state.events.filter(function (ev) {
+          return eventInMonth(ev, state.year, state.month);
+        });
+        const mainCount = monthEvents.filter(function (e) { return e.roster === 'main'; }).length;
+        const acadCount = monthEvents.filter(function (e) { return e.roster === 'academy'; }).length;
+        const canCount = monthEvents.filter(function (e) { return e.status === 'can'; }).length;
+        const noCount = monthEvents.filter(function (e) { return e.status === 'cannot'; }).length;
+        const pendingCount = monthEvents.filter(function (e) { return e.status === 'pending'; }).length;
+
+        document.getElementById('statTotal').textContent = monthEvents.length;
+        document.getElementById('statRosters').textContent = 'Осн: ' + mainCount + ' · Акад: ' + acadCount;
+        document.getElementById('statYes').textContent = canCount;
+        document.getElementById('statNo').textContent = noCount;
+        document.getElementById('statPending').textContent = pendingCount;
+
+        let totalSum = 0;
+        let totalMatches = 0;
+        let mainSum = 0;
+        let mainMatches = 0;
+        let acadSum = 0;
+        let acadMatches = 0;
+        let bo1Count = 0;
+        let bo3EasyCount = 0;
+        let bo3HardCount = 0;
+
+        monthEvents.forEach(function (ev) {
+          const sum = getEventPayout(ev);
+          if (sum > 0) {
+            const cnt = Math.max(1, parseInt(ev.gamesCount, 10) || 1);
+            totalSum += sum;
+            totalMatches += cnt;
+            if (ev.roster === 'main') {
+              mainSum += sum;
+              mainMatches += cnt;
+            } else {
+              acadSum += sum;
+              acadMatches += cnt;
+            }
+            if (ev.tariff === 'bo1') bo1Count += cnt;
+            if (ev.tariff === 'bo3_easy') bo3EasyCount += cnt;
+            if (ev.tariff === 'bo3_hard') bo3HardCount += cnt;
+          }
+        });
+
+        document.getElementById('payoutTotal').textContent = formatRub(totalSum);
+        document.getElementById('payoutCastsCount').textContent = totalMatches + ' оплачиваемых матчей в месяце';
+        document.getElementById('payoutMain').textContent = formatRub(mainSum) + ' (' + mainMatches + ')';
+        document.getElementById('payoutAcademy').textContent = formatRub(acadSum) + ' (' + acadMatches + ')';
+        document.getElementById('payoutBo1').textContent = bo1Count + ' шт · ' + formatRub(bo1Count * 300);
+        document.getElementById('payoutBo3Easy').textContent = bo3EasyCount + ' шт · ' + formatRub(bo3EasyCount * 1000);
+        document.getElementById('payoutBo3Hard').textContent = bo3HardCount + ' шт · ' + formatRub(bo3HardCount * 1500);
+      }
+
+      function renderFiltersAndViewToggle() {
+        document.getElementById('currentMonthLabel').textContent = MONTHS_RU[state.month] + ' ' + state.year;
+
+        const calBtn = document.getElementById('viewCalendarBtn');
+        const listBtn = document.getElementById('viewListBtn');
+        const calSec = document.getElementById('calendarSection');
+        const listSec = document.getElementById('listSection');
+
+        if (state.view === 'calendar') {
+          calBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-red-600 text-white';
+          listBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white';
+          calSec.classList.remove('hidden');
+          listSec.classList.add('hidden');
+        } else {
+          listBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-red-600 text-white';
+          calBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white';
+          calSec.classList.add('hidden');
+          listSec.classList.remove('hidden');
+        }
+
+        document.querySelectorAll('.roster-filter-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-roster-filter') === state.rosterFilter;
+          btn.className = 'roster-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1.5 ' + (
+            active
+              ? 'bg-red-600/25 border-red-500/70 text-white'
+              : 'bg-surface-950 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+          );
+        });
+
+        document.querySelectorAll('.status-filter-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-status-filter') === state.statusFilter;
+          btn.className = 'status-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ' + (
+            active
+              ? 'bg-red-600/25 border-red-500/70 text-white'
+              : 'bg-surface-950 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+          );
+        });
+
+        document.querySelectorAll('.type-filter-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-type-filter') === state.typeFilter;
+          btn.className = 'type-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors ' + (
+            active
+              ? 'bg-red-600/25 border-red-500/70 text-white'
+              : 'bg-surface-950 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+          );
+        });
+      }
+
+      function renderCalendarGrid() {
+        const grid = document.getElementById('calendarGrid');
+        const firstOfMonth = new Date(state.year, state.month, 1);
+        const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+        const startOffset = (firstOfMonth.getDay() + 6) % 7;
+        const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+
+        const filteredEvents = state.events.filter(matchesFilters);
+
+        let html = '';
+        for (let i = 0; i < totalCells; i++) {
+          const cellDate = new Date(state.year, state.month, 1 - startOffset + i);
+          const cy = cellDate.getFullYear();
+          const cm = cellDate.getMonth();
+          const cd = cellDate.getDate();
+          const dateStr = toDateStr(cy, cm, cd);
+          const isCurrentMonth = cm === state.month;
+          const isToday = dateStr === TODAY_STR;
+
+          const dayEvents = filteredEvents.filter(function (ev) {
+            return eventCoversDate(ev, dateStr);
+          });
+
+          const allDayEvents = state.events.filter(function (ev) {
+            return eventCoversDate(ev, dateStr);
+          });
+          const hasMain = allDayEvents.some(function (e) { return e.roster === 'main'; });
+          const hasAcad = allDayEvents.some(function (e) { return e.roster === 'academy'; });
+          const hasOverlap = hasMain && hasAcad;
+
+          const cellBg = isCurrentMonth ? 'bg-surface-900' : 'bg-surface-950/90 opacity-50';
+          const managerHover = state.role === 'manager' ? 'hover:bg-surface-850/90 cursor-pointer group' : '';
+
+          html += '<div class="min-h-[110px] sm:min-h-[134px] p-1.5 sm:p-2 flex flex-col gap-1.5 transition-colors ' + cellBg + ' ' + managerHover + '" data-day-cell="' + dateStr + '">';
+          html += '<div class="flex items-center justify-between gap-1">';
+          html += '<span class="text-xs font-semibold w-6 h-6 rounded-full flex items-center justify-center ' + (isToday ? 'bg-red-600 text-white font-bold shadow-sm shadow-red-600/40' : (isCurrentMonth ? 'text-zinc-300' : 'text-zinc-500')) + '">' + cd + '</span>';
+
+          html += '<div class="flex items-center gap-1">';
+          if (hasOverlap) {
+            html += '<span title="В этот день играют оба состава" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">⚡2</span>';
+          }
+          if (state.role === 'manager') {
+            html += '<button type="button" data-quick-add="' + dateStr + '" title="Добавить турнир на ' + dateStr + '" class="opacity-0 group-hover:opacity-100 focus:opacity-100 w-5 h-5 rounded bg-zinc-800 hover:bg-red-600 hover:text-white text-zinc-300 flex items-center justify-center text-xs font-bold transition-all">+</button>';
+          }
+          html += '</div></div>';
+
+          html += '<div class="flex flex-col gap-1 overflow-y-auto custom-scroll max-h-[94px]">';
+          dayEvents.forEach(function (ev) {
+            const st = getStatusMeta(ev.status);
+            const ro = getRosterMeta(ev.roster);
+            const gt = getGameTypeMeta(ev.gameType);
+            const strike = ev.status === 'cannot' ? 'line-through decoration-red-400/70' : '';
+            const borderStyle = gt.dashed ? 'border-dashed' : 'border-solid';
+            const payout = getEventPayout(ev);
+
+            html += '<button type="button" data-open-event="' + escapeHtml(ev.id) + '" class="w-full text-left px-1.5 py-1 rounded-md border ' + borderStyle + ' border-l-[3px] ' + ro.barCls + ' ' + st.chipBg + ' transition-all text-[11px] leading-tight">';
+            html += '<div class="flex items-center justify-between gap-1">';
+            html += '<span class="inline-flex items-center gap-1 min-w-0">' + ro.iconSvg + '<span class="font-semibold truncate ' + strike + '">' + (gt.dashed ? gt.shortTag + ' ' : '') + escapeHtml(ev.title) + '</span></span>';
+            html += '<span class="shrink-0 font-bold text-[10px]">' + st.icon + '</span>';
+            html += '</div>';
+            html += '<div class="flex items-center justify-between gap-1 mt-0.5 text-[10px] opacity-85">';
+            html += '<span class="truncate">' + ro.label + (ev.time ? ' · ' + escapeHtml(ev.time.split(' ')[0]) : '') + '</span>';
+            html += '<span class="shrink-0 flex items-center gap-1">';
+            if (state.showFinance && payout > 0) {
+              html += '<span class="font-bold text-emerald-300">' + formatRub(payout) + '</span>';
+            }
+            if (ev.link) {
+              html += '<span title="Есть ссылка на турнир">🔗</span>';
+            }
+            html += '</span>';
+            html += '</div>';
+            html += '</button>';
+          });
+          html += '</div></div>';
+        }
+
+        grid.innerHTML = html;
+      }
+
+      function renderListView() {
+        const container = document.getElementById('listSection');
+        const events = getFilteredEventsForMonth();
+
+        if (!events.length) {
+          container.innerHTML = '<div class="bg-surface-900 border border-zinc-800 rounded-2xl p-8 text-center text-sm text-zinc-400">В этом месяце нет турниров по выбранным фильтрам.</div>';
           return;
         }
-        state.ownerMode = true;
-        closeModal("ownerPinModal");
-        updateOwnerUI();
-        render();
-        showToast("Добро пожаловать в режим редактора!");
-      });
 
-      document.getElementById("openAddModalBtn").addEventListener("click", () => {
-        openAddOrEditModal(null);
-      });
+        let html = '';
+        events.forEach(function (ev) {
+          const st = getStatusMeta(ev.status);
+          const ro = getRosterMeta(ev.roster);
+          const gt = getGameTypeMeta(ev.gameType);
+          const tf = TARIFFS[ev.tariff] || TARIFFS.none;
+          const payout = getEventPayout(ev);
 
-      document.getElementById("openExportModalBtn").addEventListener("click", openExportModal);
-      document.getElementById("copyExportBtn").addEventListener("click", () => {
-        copyTextToClipboard(document.getElementById("exportTextarea").value);
-      });
+          html += '<div class="bg-surface-900 border ' + (gt.dashed ? 'border-dashed border-zinc-700' : 'border-zinc-800/90') + ' hover:border-red-500/40 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 transition-colors">';
+          html += '<div class="space-y-1.5 min-w-0 flex-1">';
+          html += '<div class="flex items-center gap-1.5 flex-wrap">';
+          html += '<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + ro.badgeCls + '">' + ro.iconSvg + ro.fullLabel + '</span>';
+          html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + st.badgeCls + '">' + st.icon + ' ' + st.fullLabel + '</span>';
+          html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + gt.badgeCls + '">' + gt.shortTag + ' ' + gt.label + '</span>';
+          if (state.showFinance && ev.tariff !== 'none') {
+            html += '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ' + tf.badgeCls + '">' + tf.shortLabel + (ev.gamesCount > 1 ? ' ×' + ev.gamesCount : '') + (payout > 0 ? ' = ' + formatRub(payout) : '') + '</span>';
+          }
+          html += '<span class="text-xs text-zinc-400 font-medium">' + formatDateRange(ev.startDate, ev.endDate) + (ev.time ? ' · ' + escapeHtml(ev.time) : '') + '</span>';
+          html += '</div>';
 
-      document.getElementById("addForm").addEventListener("submit", async e => {
-        e.preventDefault();
-        const editId = document.getElementById("editGiftId").value.trim();
-        const payload = {
-          id: editId || ("item-" + Date.now()),
-          tier: document.getElementById("giftTier").value,
-          title: document.getElementById("giftTitle").value.trim(),
-          price: document.getElementById("giftPrice").value.trim(),
-          emoji: document.getElementById("giftEmoji").value.trim() || "🎁",
-          url: document.getElementById("giftUrl").value.trim(),
-          image: document.getElementById("giftImage").value.trim(),
-          description: document.getElementById("giftDesc").value.trim()
-        };
-        if (!payload.title || !payload.price) return;
+          html += '<div class="flex items-center gap-2.5 flex-wrap">';
+          html += '<button type="button" data-open-event="' + escapeHtml(ev.id) + '" class="text-left text-base font-bold text-white hover:text-red-400 transition-colors">' + escapeHtml(ev.title) + '</button>';
+          if (ev.link) {
+            html += '<a href="' + escapeHtml(ev.link) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs text-red-400 hover:text-red-300 underline underline-offset-2">Ссылка ↗</a>';
+          }
+          html += '</div>';
 
-        let nextItems;
-        if (editId) {
-          nextItems = state.items.map(item => item.id === editId ? payload : item);
-        } else {
-          nextItems = [payload, ...state.items];
-        }
-        await saveItems(nextItems);
-        closeModal("addModal");
-        render();
-        showToast(editId ? "Карточка подарка обновлена!" : "Новое желание добавлено в список!");
-      });
+          if (ev.managerNote || ev.casterNote || (state.showFinance && ev.tariffReason)) {
+            html += '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">';
+            if (ev.managerNote) {
+              html += '<p class="text-xs text-red-200/90 bg-red-950/35 border border-red-800/35 rounded-lg px-2.5 py-1.5"><span class="text-red-400 font-semibold">Менеджер:</span> ' + escapeHtml(ev.managerNote) + '</p>';
+            }
+            if (ev.casterNote) {
+              html += '<p class="text-xs text-zinc-200 bg-zinc-800/70 border border-zinc-700/70 rounded-lg px-2.5 py-1.5"><span class="text-white font-semibold">Кастер:</span> ' + escapeHtml(ev.casterNote) + '</p>';
+            }
+            if (state.showFinance && ev.tariffReason) {
+              html += '<p class="sm:col-span-2 text-xs text-amber-200/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5"><span class="text-amber-300 font-semibold">Пометка по тарифу (CEO):</span> ' + escapeHtml(ev.tariffReason) + '</p>';
+            }
+            html += '</div>';
+          }
+          html += '</div>';
 
-      document.getElementById("resetDemoBtn").addEventListener("click", () => {
-        state.items = [...DEFAULT_ITEMS];
-        state.bookings = {};
-        safeStorageSet(STORAGE_ITEMS_KEY, state.items);
-        safeStorageSet(STORAGE_BOOKINGS_KEY, state.bookings);
-        render();
-        showToast("Локальные данные сброшены к исходным");
-      });
+          html += '<div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-2 shrink-0">';
+          html += '<div class="flex items-center gap-1.5">';
+          html += '<button type="button" data-quick-status="can" data-event-id="' + escapeHtml(ev.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'can' ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-surface-950 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15') + '">✓ Откащу</button>';
+          html += '<button type="button" data-quick-status="cannot" data-event-id="' + escapeHtml(ev.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'cannot' ? 'bg-red-600 text-white border-red-500' : 'bg-surface-950 text-red-300 border-red-500/35 hover:bg-red-600/15') + '">✕ Не смогу</button>';
+          html += '<button type="button" data-quick-status="pending" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all ' + (ev.status === 'pending' ? 'bg-amber-500 text-zinc-950 border-amber-400' : 'bg-surface-950 text-amber-300 border-amber-500/30 hover:bg-amber-500/15') + '">?</button>';
+          html += '</div>';
+          if (state.showFinance) {
+            html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф матча" class="bg-surface-950 border border-zinc-700 rounded-xl px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-red-500">';
+            html += '<option value="none"' + (ev.tariff === 'none' ? ' selected' : '') + '>Тариф: не задан</option>';
+            html += '<option value="bo1"' + (ev.tariff === 'bo1' ? ' selected' : '') + '>BO1 · 300 ₽</option>';
+            html += '<option value="bo3_easy"' + (ev.tariff === 'bo3_easy' ? ' selected' : '') + '>BO3 лёгкий · 1 000 ₽</option>';
+            html += '<option value="bo3_hard"' + (ev.tariff === 'bo3_hard' ? ' selected' : '') + '>BO3 тяжёлый · 1 500 ₽</option>';
+            html += '</select>';
+          }
+          html += '</div>';
+          html += '</div>';
+        });
 
-      render();
-      loadRemoteBookings();
-
-      if (getFirebaseBase()) {
-        setInterval(loadRemoteBookings, 15000);
+        container.innerHTML = html;
       }
-    }
 
-    window.addEventListener("DOMContentLoaded", init);
+      function renderQuickPanel() {
+        const container = document.getElementById('quickListContainer');
+        const events = getFilteredEventsForMonth();
+
+        if (!events.length) {
+          container.innerHTML = '<p class="text-xs text-zinc-500 py-2">Нет турниров в текущем месяце по выбранным фильтрам.</p>';
+          return;
+        }
+
+        let html = '';
+        events.forEach(function (ev) {
+          const ro = getRosterMeta(ev.roster);
+          const gt = getGameTypeMeta(ev.gameType);
+          const payout = getEventPayout(ev);
+
+          html += '<div class="bg-surface-950/80 border border-zinc-800/80 rounded-xl px-3.5 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">';
+          html += '<div class="flex items-start gap-2.5 min-w-0">';
+          html += '<span class="mt-0.5 shrink-0" title="' + ro.fullLabel + '">' + ro.iconSvg + '</span>';
+          html += '<div class="min-w-0">';
+          html += '<div class="flex items-center gap-1.5 flex-wrap">';
+          html += '<button type="button" data-open-event="' + escapeHtml(ev.id) + '" class="text-xs sm:text-sm font-semibold text-white hover:text-red-400 truncate text-left">' + escapeHtml(ev.title) + '</button>';
+          html += '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ' + gt.badgeCls + '">' + gt.shortTag + ' ' + gt.label + '</span>';
+          html += '<span class="text-[11px] text-zinc-400 shrink-0">' + formatDateRange(ev.startDate, ev.endDate) + '</span>';
+          if (state.showFinance && payout > 0) {
+            html += '<span class="text-[11px] font-bold text-emerald-400 shrink-0">· ' + formatRub(payout) + '</span>';
+          }
+          html += '</div>';
+          if (ev.managerNote || ev.casterNote) {
+            html += '<div class="flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5 text-[11px]">';
+            if (ev.managerNote) {
+              html += '<span class="text-red-300/90 truncate max-w-md">📋 Менеджер: ' + escapeHtml(ev.managerNote) + '</span>';
+            }
+            if (ev.casterNote) {
+              html += '<span class="text-zinc-300 truncate max-w-md">🎙 Кастер: ' + escapeHtml(ev.casterNote) + '</span>';
+            }
+            html += '</div>';
+          }
+          html += '</div></div>';
+
+          html += '<div class="flex items-center gap-1.5 shrink-0 flex-wrap">';
+          if (state.showFinance) {
+            html += '<select data-quick-tariff="' + escapeHtml(ev.id) + '" aria-label="Тариф" class="bg-surface-900 border border-zinc-700 rounded-lg px-2 py-1 text-[11px] text-zinc-200 focus:outline-none focus:border-red-500">';
+            html += '<option value="none"' + (ev.tariff === 'none' ? ' selected' : '') + '>Тариф —</option>';
+            html += '<option value="bo1"' + (ev.tariff === 'bo1' ? ' selected' : '') + '>BO1 (300₽)</option>';
+            html += '<option value="bo3_easy"' + (ev.tariff === 'bo3_easy' ? ' selected' : '') + '>BO3 (1000₽)</option>';
+            html += '<option value="bo3_hard"' + (ev.tariff === 'bo3_hard' ? ' selected' : '') + '>BO3+ (1500₽)</option>';
+            html += '</select>';
+          }
+          html += '<button type="button" data-quick-status="can" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'can' ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-surface-900 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15') + '">✓ Откащу</button>';
+          html += '<button type="button" data-quick-status="cannot" data-event-id="' + escapeHtml(ev.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'cannot' ? 'bg-red-600 text-white border-red-500' : 'bg-surface-900 text-red-300 border-red-500/35 hover:bg-red-600/15') + '">✕ Не смогу</button>';
+          html += '<button type="button" data-quick-status="pending" data-event-id="' + escapeHtml(ev.id) + '" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition-all ' + (ev.status === 'pending' ? 'bg-amber-500 text-zinc-950 border-amber-400' : 'bg-surface-900 text-amber-300 border-amber-500/30 hover:bg-amber-500/15') + '">?</button>';
+          html += '</div>';
+          html += '</div>';
+        });
+
+        container.innerHTML = html;
+      }
+
+      function renderAll() {
+        renderRoleUI();
+        renderStatsAndFinance();
+        renderFiltersAndViewToggle();
+        renderCalendarGrid();
+        renderListView();
+        renderQuickPanel();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function openDetailModal(eventId) {
+        const ev = state.events.find(function (e) { return e.id === eventId; });
+        if (!ev) return;
+        state.selectedEventId = eventId;
+
+        const ro = getRosterMeta(ev.roster);
+        const st = getStatusMeta(ev.status);
+        const gt = getGameTypeMeta(ev.gameType);
+
+        document.getElementById('detailHeaderAccent').className = 'h-1.5 w-full ' + ro.accentBg;
+
+        const roBadge = document.getElementById('detailRosterBadge');
+        roBadge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full border ' + ro.badgeCls;
+        roBadge.innerHTML = ro.iconSvg + '<span>' + escapeHtml(ro.fullLabel) + '</span>';
+
+        const stBadge = document.getElementById('detailStatusBadge');
+        stBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full border ' + st.badgeCls;
+        stBadge.textContent = st.icon + ' ' + st.fullLabel;
+
+        const typeBadge = document.getElementById('detailTypeBadge');
+        typeBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full border ' + gt.badgeCls;
+        typeBadge.textContent = gt.shortTag + ' ' + gt.label;
+
+        document.getElementById('detailTitle').textContent = ev.title;
+        document.getElementById('detailDates').textContent = formatDateRange(ev.startDate, ev.endDate);
+        document.getElementById('detailTime').textContent = ev.time || 'Время не указано';
+        document.getElementById('detailTypeHint').textContent = ' ' + gt.hint;
+
+        const linkEl = document.getElementById('detailLink');
+        const noLinkEl = document.getElementById('detailNoLink');
+        if (ev.link) {
+          linkEl.href = ev.link;
+          linkEl.textContent = ev.link;
+          linkEl.classList.remove('hidden');
+          noLinkEl.classList.add('hidden');
+        } else {
+          linkEl.classList.add('hidden');
+          noLinkEl.classList.remove('hidden');
+        }
+
+        document.querySelectorAll('.detail-status-btn').forEach(function (btn) {
+          const val = btn.getAttribute('data-set-status');
+          const active = val === ev.status;
+          if (val === 'can') {
+            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all ' + (active ? 'bg-emerald-500 text-zinc-950 border-emerald-400 shadow-md shadow-emerald-500/20' : 'bg-surface-950 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/15');
+          } else if (val === 'cannot') {
+            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all ' + (active ? 'bg-red-600 text-white border-red-500 shadow-md shadow-red-600/25' : 'bg-surface-950 text-red-300 border-red-500/35 hover:bg-red-600/15');
+          } else {
+            btn.className = 'detail-status-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all ' + (active ? 'bg-amber-500 text-zinc-950 border-amber-400 shadow-md shadow-amber-500/20' : 'bg-surface-950 text-amber-300 border-amber-500/30 hover:bg-amber-500/15');
+          }
+        });
+
+        const detailFinBlock = document.getElementById('detailFinanceBlock');
+        if (state.showFinance) {
+          detailFinBlock.classList.remove('hidden');
+        } else {
+          detailFinBlock.classList.add('hidden');
+        }
+
+        const payout = getEventPayout(ev);
+        const rawPotential = (TARIFFS[ev.tariff] ? TARIFFS[ev.tariff].price : 0) * (ev.gamesCount || 1);
+        const previewEl = document.getElementById('detailPayoutPreview');
+        if (ev.status === 'can') {
+          previewEl.textContent = formatRub(payout) + ' (в расчёте)';
+          previewEl.className = 'text-xs font-bold text-emerald-400';
+        } else if (rawPotential > 0) {
+          previewEl.textContent = formatRub(rawPotential) + ' (потенциально)';
+          previewEl.className = 'text-xs font-semibold text-zinc-400';
+        } else {
+          previewEl.textContent = '0 ₽';
+          previewEl.className = 'text-xs font-semibold text-zinc-500';
+        }
+
+        document.querySelectorAll('.detail-tariff-btn').forEach(function (btn) {
+          const val = btn.getAttribute('data-set-tariff');
+          const active = val === ev.tariff;
+          if (val === 'bo3_hard') {
+            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-red-600 text-white border-red-500' : 'bg-surface-900 text-red-300 border-red-500/35 hover:bg-red-600/15');
+          } else if (val === 'bo3_easy') {
+            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-zinc-200 text-zinc-950 border-white' : 'bg-surface-900 text-zinc-200 border-zinc-700 hover:bg-zinc-800');
+          } else if (val === 'bo1') {
+            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-emerald-500 text-zinc-950 border-emerald-400' : 'bg-surface-900 text-zinc-200 border-zinc-700 hover:bg-zinc-800');
+          } else {
+            btn.className = 'detail-tariff-btn px-2 py-2 rounded-lg border text-xs font-semibold transition-all text-center ' + (active ? 'bg-zinc-700 text-white border-zinc-500' : 'bg-surface-900 text-zinc-400 border-zinc-800 hover:bg-zinc-800');
+          }
+        });
+
+        document.getElementById('detailGamesCount').value = String(ev.gamesCount || 1);
+        document.getElementById('detailTariffReason').value = ev.tariffReason || '';
+
+        const hardPresets = document.getElementById('hardReasonPresets');
+        if (ev.tariff === 'bo3_hard') {
+          hardPresets.classList.remove('hidden');
+          hardPresets.classList.add('flex');
+        } else {
+          hardPresets.classList.add('hidden');
+          hardPresets.classList.remove('flex');
+        }
+
+        const mgrInput = document.getElementById('detailManagerNote');
+        const mgrSaveBtn = document.getElementById('saveManagerNoteBtn');
+        const mgrModeBadge = document.getElementById('managerNoteModeBadge');
+        const cstInput = document.getElementById('detailCasterNote');
+        const cstSaveBtn = document.getElementById('saveCasterNoteBtn');
+        const cstModeBadge = document.getElementById('casterNoteModeBadge');
+
+        mgrInput.value = ev.managerNote || '';
+        cstInput.value = ev.casterNote || '';
+
+        if (state.role === 'manager') {
+          mgrInput.disabled = false;
+          mgrSaveBtn.classList.remove('hidden');
+          mgrModeBadge.textContent = 'Редактирование доступно';
+          cstInput.disabled = true;
+          cstSaveBtn.classList.add('hidden');
+          cstModeBadge.textContent = 'Поле кастера (только чтение)';
+        } else {
+          mgrInput.disabled = true;
+          mgrSaveBtn.classList.add('hidden');
+          mgrModeBadge.textContent = 'Поле менеджера (только чтение)';
+          cstInput.disabled = false;
+          cstSaveBtn.classList.remove('hidden');
+          cstModeBadge.textContent = 'Редактирование доступно';
+        }
+
+        const mgrActions = document.getElementById('detailManagerActions');
+        if (state.role === 'manager') {
+          mgrActions.classList.remove('hidden');
+        } else {
+          mgrActions.classList.add('hidden');
+        }
+
+        const modal = document.getElementById('detailModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function closeDetailModal() {
+        const modal = document.getElementById('detailModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        state.selectedEventId = null;
+      }
+
+      function openFormModal(eventOrDate) {
+        const modal = document.getElementById('formModal');
+        const titleEl = document.getElementById('formModalTitle');
+
+        if (eventOrDate && typeof eventOrDate === 'object') {
+          titleEl.textContent = 'Редактировать турнир';
+          document.getElementById('formEventId').value = eventOrDate.id;
+          document.getElementById('formTitle').value = eventOrDate.title;
+          document.getElementById('formRoster').value = eventOrDate.roster;
+          document.getElementById('formGameType').value = eventOrDate.gameType || 'confirmed';
+          document.getElementById('formTime').value = eventOrDate.time || '';
+          document.getElementById('formTariff').value = eventOrDate.tariff || 'none';
+          document.getElementById('formStartDate').value = eventOrDate.startDate;
+          document.getElementById('formEndDate').value = eventOrDate.endDate || eventOrDate.startDate;
+          document.getElementById('formLink').value = eventOrDate.link || '';
+          document.getElementById('formManagerNote').value = eventOrDate.managerNote || '';
+          document.getElementById('formCasterNote').value = eventOrDate.casterNote || '';
+        } else {
+          const defaultDate = typeof eventOrDate === 'string' ? eventOrDate : TODAY_STR;
+          titleEl.textContent = 'Добавить турнир';
+          document.getElementById('formEventId').value = '';
+          document.getElementById('formTitle').value = '';
+          document.getElementById('formRoster').value = 'main';
+          document.getElementById('formGameType').value = 'confirmed';
+          document.getElementById('formTime').value = '';
+          document.getElementById('formTariff').value = 'none';
+          document.getElementById('formStartDate').value = defaultDate;
+          document.getElementById('formEndDate').value = defaultDate;
+          document.getElementById('formLink').value = '';
+          document.getElementById('formManagerNote').value = '';
+          document.getElementById('formCasterNote').value = '';
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.getElementById('formTitle').focus();
+      }
+
+      function closeFormModal() {
+        const modal = document.getElementById('formModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function openTariffGuideModal() {
+        const modal = document.getElementById('tariffGuideModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeTariffGuideModal() {
+        const modal = document.getElementById('tariffGuideModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function openDataModal() {
+        document.getElementById('jsonTextarea').value = JSON.stringify(state.events, null, 2);
+        const modal = document.getElementById('dataModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeDataModal() {
+        const modal = document.getElementById('dataModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function updateEventStatus(eventId, newStatus) {
+        const ev = state.events.find(function (e) { return e.id === eventId; });
+        if (!ev) return;
+        ev.status = newStatus;
+        saveEvents();
+        renderAll();
+        if (state.selectedEventId === eventId) {
+          openDetailModal(eventId);
+        }
+        const st = getStatusMeta(newStatus);
+        showToast('Статус «' + ev.title + '»: ' + st.fullLabel);
+      }
+
+      function updateEventTariff(eventId, newTariff) {
+        const ev = state.events.find(function (e) { return e.id === eventId; });
+        if (!ev) return;
+        ev.tariff = TARIFFS[newTariff] ? newTariff : 'none';
+        saveEvents();
+        renderAll();
+        if (state.selectedEventId === eventId) {
+          openDetailModal(eventId);
+        }
+        showToast('Тариф «' + ev.title + '»: ' + TARIFFS[ev.tariff].label);
+      }
+
+      function bindEvents() {
+        document.getElementById('roleManagerBtn').addEventListener('click', function () {
+          state.role = 'manager';
+          renderAll();
+          showToast('Включен режим Менеджера');
+        });
+
+        document.getElementById('roleCasterBtn').addEventListener('click', function () {
+          state.role = 'caster';
+          renderAll();
+          showToast('Включен режим Кастера');
+        });
+
+        document.getElementById('toggleFinanceBtn').addEventListener('click', function () {
+          state.showFinance = !state.showFinance;
+          renderAll();
+          showToast(state.showFinance ? 'Блок финансов показан' : 'Суммы выплат скрыты');
+        });
+
+        document.getElementById('addEventHeaderBtn').addEventListener('click', function () {
+          openFormModal(TODAY_STR);
+        });
+
+        document.getElementById('prevMonthBtn').addEventListener('click', function () {
+          state.month -= 1;
+          if (state.month < 0) {
+            state.month = 11;
+            state.year -= 1;
+          }
+          renderAll();
+        });
+
+        document.getElementById('nextMonthBtn').addEventListener('click', function () {
+          state.month += 1;
+          if (state.month > 11) {
+            state.month = 0;
+            state.year += 1;
+          }
+          renderAll();
+        });
+
+        document.getElementById('todayBtn').addEventListener('click', function () {
+          state.year = 2026;
+          state.month = 11;
+          renderAll();
+        });
+
+        document.getElementById('viewCalendarBtn').addEventListener('click', function () {
+          state.view = 'calendar';
+          renderAll();
+        });
+
+        document.getElementById('viewListBtn').addEventListener('click', function () {
+          state.view = 'list';
+          renderAll();
+        });
+
+        document.querySelectorAll('.roster-filter-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.rosterFilter = btn.getAttribute('data-roster-filter');
+            renderAll();
+          });
+        });
+
+        document.querySelectorAll('.status-filter-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.statusFilter = btn.getAttribute('data-status-filter');
+            renderAll();
+          });
+        });
+
+        document.querySelectorAll('.type-filter-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.typeFilter = btn.getAttribute('data-type-filter');
+            renderAll();
+          });
+        });
+
+        document.addEventListener('click', function (e) {
+          const quickStatusBtn = e.target.closest('[data-quick-status]');
+          if (quickStatusBtn) {
+            e.stopPropagation();
+            const id = quickStatusBtn.getAttribute('data-event-id');
+            const st = quickStatusBtn.getAttribute('data-quick-status');
+            updateEventStatus(id, st);
+            return;
+          }
+
+          const presetBtn = e.target.closest('[data-reason-preset]');
+          if (presetBtn) {
+            e.stopPropagation();
+            const text = presetBtn.getAttribute('data-reason-preset');
+            const input = document.getElementById('detailTariffReason');
+            input.value = text;
+            if (state.selectedEventId) {
+              const ev = state.events.find(function (item) { return item.id === state.selectedEventId; });
+              if (ev) {
+                ev.tariffReason = text;
+                saveEvents();
+                renderAll();
+                showToast('Обоснование тарифа сохранено');
+              }
+            }
+            return;
+          }
+
+          const openEvBtn = e.target.closest('[data-open-event]');
+          if (openEvBtn) {
+            e.stopPropagation();
+            openDetailModal(openEvBtn.getAttribute('data-open-event'));
+            return;
+          }
+
+          const quickAddBtn = e.target.closest('[data-quick-add]');
+          if (quickAddBtn && state.role === 'manager') {
+            e.stopPropagation();
+            openFormModal(quickAddBtn.getAttribute('data-quick-add'));
+            return;
+          }
+
+          const dayCell = e.target.closest('[data-day-cell]');
+          if (dayCell && state.role === 'manager') {
+            openFormModal(dayCell.getAttribute('data-day-cell'));
+          }
+        });
+
+        document.addEventListener('change', function (e) {
+          const quickTariff = e.target.closest('[data-quick-tariff]');
+          if (quickTariff) {
+            e.stopPropagation();
+            updateEventTariff(quickTariff.getAttribute('data-quick-tariff'), quickTariff.value);
+          }
+        });
+
+        document.getElementById('closeDetailModalBtn').addEventListener('click', closeDetailModal);
+        document.getElementById('detailModal').addEventListener('click', function (e) {
+          if (e.target === this) closeDetailModal();
+        });
+
+        document.querySelectorAll('.detail-status-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (!state.selectedEventId) return;
+            updateEventStatus(state.selectedEventId, btn.getAttribute('data-set-status'));
+          });
+        });
+
+        document.querySelectorAll('.detail-tariff-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (!state.selectedEventId) return;
+            updateEventTariff(state.selectedEventId, btn.getAttribute('data-set-tariff'));
+          });
+        });
+
+        document.getElementById('detailGamesCount').addEventListener('change', function () {
+          if (!state.selectedEventId) return;
+          const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
+          if (!ev) return;
+          ev.gamesCount = Math.max(1, parseInt(this.value, 10) || 1);
+          saveEvents();
+          renderAll();
+          openDetailModal(ev.id);
+        });
+
+        document.getElementById('saveTariffReasonBtn').addEventListener('click', function () {
+          if (!state.selectedEventId) return;
+          const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
+          if (!ev) return;
+          ev.tariffReason = document.getElementById('detailTariffReason').value.trim();
+          saveEvents();
+          renderAll();
+          showToast('Пометка по тарифу сохранена');
+        });
+
+        document.getElementById('saveManagerNoteBtn').addEventListener('click', function () {
+          if (!state.selectedEventId) return;
+          const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
+          if (!ev) return;
+          ev.managerNote = document.getElementById('detailManagerNote').value.trim();
+          saveEvents();
+          renderAll();
+          showToast('Заметка менеджера сохранена');
+        });
+
+        document.getElementById('saveCasterNoteBtn').addEventListener('click', function () {
+          if (!state.selectedEventId) return;
+          const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
+          if (!ev) return;
+          ev.casterNote = document.getElementById('detailCasterNote').value.trim();
+          saveEvents();
+          renderAll();
+          showToast('Заметка кастера сохранена');
+        });
+
+        document.getElementById('editEventBtn').addEventListener('click', function () {
+          const ev = state.events.find(function (e) { return e.id === state.selectedEventId; });
+          if (!ev) return;
+          closeDetailModal();
+          openFormModal(ev);
+        });
+
+        document.getElementById('deleteEventBtn').addEventListener('click', function () {
+          if (!state.selectedEventId) return;
+          state.events = state.events.filter(function (e) { return e.id !== state.selectedEventId; });
+          saveEvents();
+          closeDetailModal();
+          renderAll();
+          showToast('Турнир удален из календаря');
+        });
+
+        document.getElementById('tariffGuideBtn').addEventListener('click', openTariffGuideModal);
+        document.getElementById('closeTariffGuideBtn').addEventListener('click', closeTariffGuideModal);
+        document.getElementById('tariffGuideModal').addEventListener('click', function (e) {
+          if (e.target === this) closeTariffGuideModal();
+        });
+
+        document.getElementById('copyTariffPolicyBtn').addEventListener('click', function () {
+          const policyText = [
+            '📋 Регламент тарификации кастов — Eclipse Enforces (для Менеджера и CEO):',
+            '• 300 ₽ — BO1 (одна карта)',
+            '• 1 000 ₽ — BO3 лёгкий (стандартная серия без затяжных пауз и тяжёлых допов)',
+            '• 1 500 ₽ — BO3 тяжёлый: плохое расписание (ожидание растягивается на весь день) ИЛИ близкие напряжённые игры, даже если было сыграно 2 карты.',
+            'Для каждого тяжёлого BO3 в календаре фиксируется короткое обоснование.'
+          ].join('\n');
+          copyTextToClipboard(policyText, 'Памятка по тарифам скопирована');
+        });
+
+        document.getElementById('copyPayoutReportBtn').addEventListener('click', function () {
+          const monthEvents = state.events
+            .filter(function (ev) {
+              return eventInMonth(ev, state.year, state.month) && getEventPayout(ev) > 0;
+            })
+            .sort(function (a, b) {
+              return a.startDate.localeCompare(b.startDate);
+            });
+
+          if (!monthEvents.length) {
+            showToast('Нет оплачиваемых кастов в этом месяце', 'error');
+            return;
+          }
+
+          let total = 0;
+          let mainSum = 0;
+          let acadSum = 0;
+          const lines = ['💰 Eclipse Enforces · Отчёт по выплатам кастера — ' + MONTHS_RU[state.month] + ' ' + state.year + ':'];
+
+          monthEvents.forEach(function (ev) {
+            const sum = getEventPayout(ev);
+            total += sum;
+            if (ev.roster === 'main') mainSum += sum;
+            else acadSum += sum;
+            const roName = ev.roster === 'academy' ? '[Eclipse Academy]' : '[Eclipse Enforces]';
+            const tf = TARIFFS[ev.tariff];
+            const cntLabel = ev.gamesCount > 1 ? ' ×' + ev.gamesCount : '';
+            let line = '• ' + formatDateRange(ev.startDate, ev.endDate) + ' ' + roName + ' ' + ev.title + ' — ' + tf.label + cntLabel + ' = ' + formatRub(sum);
+            if (ev.tariffReason) line += ' | Пометка: ' + ev.tariffReason;
+            lines.push(line);
+          });
+
+          lines.push('');
+          lines.push('Итого по составам: Eclipse Enforces — ' + formatRub(mainSum) + ' · Eclipse Academy — ' + formatRub(acadSum));
+          lines.push('ИТОГО К ВЫПЛАТЕ: ' + formatRub(total));
+          lines.push('');
+          lines.push('Справка по тарифам: BO1 = 300 ₽ | BO3 лёгкий = 1 000 ₽ | BO3 тяжёлый = 1 500 ₽ (растянутое на весь день расписание или близкие игры даже на 2 картах).');
+
+          copyTextToClipboard(lines.join('\n'), 'Отчёт по выплатам скопирован для Менеджера / CEO');
+        });
+
+        document.getElementById('closeFormModalBtn').addEventListener('click', closeFormModal);
+        document.getElementById('cancelFormBtn').addEventListener('click', closeFormModal);
+        document.getElementById('formModal').addEventListener('click', function (e) {
+          if (e.target === this) closeFormModal();
+        });
+
+        document.getElementById('formStartDate').addEventListener('change', function () {
+          const endEl = document.getElementById('formEndDate');
+          if (!endEl.value || endEl.value < this.value) {
+            endEl.value = this.value;
+          }
+        });
+
+        document.getElementById('eventForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const id = document.getElementById('formEventId').value;
+          const title = document.getElementById('formTitle').value.trim();
+          const roster = document.getElementById('formRoster').value;
+          const gameType = document.getElementById('formGameType').value;
+          const time = document.getElementById('formTime').value.trim();
+          const tariff = document.getElementById('formTariff').value;
+          const startDate = document.getElementById('formStartDate').value;
+          let endDate = document.getElementById('formEndDate').value || startDate;
+          if (endDate < startDate) endDate = startDate;
+          const link = document.getElementById('formLink').value.trim();
+          const managerNote = document.getElementById('formManagerNote').value.trim();
+          const casterNote = document.getElementById('formCasterNote').value.trim();
+
+          if (!title || !startDate) return;
+
+          if (id) {
+            const existing = state.events.find(function (ev) { return ev.id === id; });
+            if (existing) {
+              existing.title = title;
+              existing.roster = roster;
+              existing.gameType = gameType;
+              existing.time = time;
+              existing.tariff = tariff;
+              existing.startDate = startDate;
+              existing.endDate = endDate;
+              existing.link = link;
+              existing.managerNote = managerNote;
+              existing.casterNote = casterNote;
+            }
+            showToast('Турнир обновлен');
+          } else {
+            state.events.push(normalizeEvent({
+              id: 'ev-' + Date.now(),
+              title: title,
+              roster: roster,
+              gameType: gameType,
+              time: time,
+              tariff: tariff,
+              startDate: startDate,
+              endDate: endDate,
+              link: link,
+              managerNote: managerNote,
+              casterNote: casterNote,
+              status: 'pending',
+              gamesCount: 1,
+              tariffReason: ''
+            }));
+            showToast('Турнир добавлен в календарь');
+          }
+
+          const parts = startDate.split('-');
+          state.year = parseInt(parts[0], 10);
+          state.month = parseInt(parts[1], 10) - 1;
+
+          saveEvents();
+          closeFormModal();
+          renderAll();
+        });
+
+        document.getElementById('copySummaryBtn').addEventListener('click', function () {
+          const events = getFilteredEventsForMonth();
+          if (!events.length) {
+            showToast('Нет турниров для сводки в этом месяце', 'error');
+            return;
+          }
+          const lines = ['📅 Eclipse Enforces · Расписание каста — ' + MONTHS_RU[state.month] + ' ' + state.year + ':'];
+          events.forEach(function (ev) {
+            const stIcon = ev.status === 'can' ? '✅ Откащу' : (ev.status === 'cannot' ? '❌ Не смогу' : '⏳ Ждет ответа');
+            const roName = ev.roster === 'academy' ? '[Eclipse Academy]' : '[Eclipse Enforces]';
+            const gt = getGameTypeMeta(ev.gameType);
+            let line = '• ' + formatDateRange(ev.startDate, ev.endDate) + ' ' + roName + ' [' + gt.label + '] ' + ev.title + ' — ' + stIcon;
+            if (ev.casterNote) line += ' (Кастер: ' + ev.casterNote + ')';
+            if (ev.link) line += ' | ' + ev.link;
+            lines.push(line);
+          });
+          copyTextToClipboard(lines.join('\n'), 'Сводка скопирована для Discord / Telegram');
+        });
+
+        document.getElementById('dataModalBtn').addEventListener('click', openDataModal);
+        document.getElementById('closeDataModalBtn').addEventListener('click', closeDataModal);
+        document.getElementById('dataModal').addEventListener('click', function (e) {
+          if (e.target === this) closeDataModal();
+        });
+
+        document.getElementById('copyJsonBtn').addEventListener('click', function () {
+          copyTextToClipboard(document.getElementById('jsonTextarea').value, 'JSON скопирован в буфер');
+        });
+
+        document.getElementById('importJsonBtn').addEventListener('click', function () {
+          try {
+            const parsed = JSON.parse(document.getElementById('jsonTextarea').value);
+            if (!Array.isArray(parsed)) throw new Error('not array');
+            state.events = parsed.map(normalizeEvent);
+            saveEvents();
+            closeDataModal();
+            renderAll();
+            showToast('Расписание успешно загружено');
+          } catch (err) {
+            showToast('Ошибка формата JSON', 'error');
+          }
+        });
+
+        document.getElementById('resetDemoBtn').addEventListener('click', function () {
+          state.events = JSON.parse(JSON.stringify(DEFAULT_EVENTS)).map(normalizeEvent);
+          state.year = 2026;
+          state.month = 11;
+          state.rosterFilter = 'all';
+          state.statusFilter = 'all';
+          state.typeFilter = 'all';
+          saveEvents();
+          closeDataModal();
+          renderAll();
+          showToast('Демо-данные восстановлены');
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeDetailModal();
+            closeFormModal();
+            closeTariffGuideModal();
+            closeDataModal();
+          }
+        });
+      }
+
+      loadEvents();
+      bindEvents();
+      renderAll();
+    })();
   </script>
 </body>
 </html>
